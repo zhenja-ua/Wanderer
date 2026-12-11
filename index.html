@@ -710,7 +710,7 @@ function drawTime(){
   const tot=T.days.reduce((t,d)=>[t[0]+d.planT,t[1]+d.realT],[0,0]);
   let h=`<div class="sec"><h3>Zeitplan<span>${many?T.days.length+' Tage':'Tagestour'}</span></h3>`;
   if(many)h+=`<div class="big"><div><span>Geplant gesamt</span><b>${fmtD(tot[0])}</b></div><div><span>Realistisch gesamt</span><b>${fmtD(tot[1])}</b></div><div><span>Abweichung</span><b>${(()=>{const dv=Math.round((tot[1]-tot[0])/5)*5;return dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'})()}</b></div></div>`;
-  h+=`<div class="key"><span><i style="background:var(--sky)"></i>Gehen</span><span><i style="background:var(--sign)"></i>Pause</span></div>`;
+  h+=`<div class="key"><span><i style="background:#5FA582"></i>Gehen</span><span><i style="background:#F28C28"></i>Pause</span></div>`;
   h+=T.why.length?`<p class="sub" style="margin-top:10px"><b>Warum die Abweichung?</b></p><ul class="info">${T.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<p class="sub">Keine Besonderheiten – dein Plan passt zur Gruppe.</p>';
   h+=T.sun?`<p class="warn">Sonnenuntergang grob gegen ${fmtT(T.sun)} Uhr (Süddeutschland, Richtwert).</p>`:'';
   h+='</div>';
