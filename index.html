@@ -2,17 +2,17 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bergwanderer</title>
 <meta name="description" content="Planer für Bergwanderungen: Fragen beantworten, danach Mindmap der Tour, Packliste mit Rucksackgewicht, Zeitplan und Sicherheitsinfos.">
-<meta name="theme-color" content="#f2c230">
+<meta name="theme-color" content="#0A1D15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bergwanderer">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FFB2
 </head>
 <body>
 <style>
-.top{max-width:860px;margin:0 auto;padding:24px max(5vw,16px) 0;display:flex;align-items:center;gap:10px}
+.top{max-width:860px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) max(5vw,16px) 0;display:flex;align-items:center;gap:10px}
 .top b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;letter-spacing:.3px}
 .newbtn{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #F28C28;background:transparent;color:#F3F1EA;font-weight:600;font-size:15px}
 .newbtn svg{width:18px;height:18px}
@@ -204,7 +204,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
       <span id="ricon"></span>
     </div>
     <div id="pmap"><div id="map"></div>
-      <div class="tools"><button class="btn" id="edit">Antworten ändern</button><button class="btn" id="restart">Neu starten</button></div>
+      <div class="tools"><button class="btn" id="edit">Antworten ändern</button></div>
     </div>
     <div id="plist" hidden>
       <div class="tools"><button class="btn pri" id="copy">Checkliste kopieren</button><button class="btn" id="open">Nur Offene zeigen</button><button class="btn" id="reset">Haken zurücksetzen</button><button class="btn" id="fold">Alle zuklappen</button></div>
@@ -768,7 +768,7 @@ document.querySelectorAll('.bnav .tab').forEach(b=>b.onclick=()=>{const t=b.data
 $('edit').onclick=()=>{S.done=false;S.step=0;S.ret=false;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
 function freshPlan(){S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};save();$('resume').hidden=true;$('sheet').hidden=true;curTab='map';$('res').style.display='none';$('wiz').style.display='block';renderQ();window.scrollTo({top:0})}
 const askNew=()=>{$('sheet').hidden=false;$('sheetno').focus()};
-$('restart').onclick=askNew;$('newplan').onclick=askNew;$('resumenew').onclick=askNew;
+$('newplan').onclick=askNew;$('resumenew').onclick=askNew;
 $('sheetno').onclick=()=>{$('sheet').hidden=true};$('sheetyes').onclick=freshPlan;
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
 $('resumeok').onclick=()=>{$('resume').hidden=true};
