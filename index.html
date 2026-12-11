@@ -272,8 +272,8 @@ const Q=[
 {id:'essen',type:'meals',t:'Wie versorgt ihr euch?',h:'Mehrere Varianten pro Tag möglich.'},
 {id:'wasser',type:'single',t:'Gibt es unterwegs Wasser?',o:[['viel','Ja, regelmäßig','Brunnen, Hütten'],['wenig','Wenig','Ein, zwei Stellen'],['kein','Nein','Alles mitnehmen']]},
 {id:'anreise',type:'multi',t:'Wie reist ihr an?',o:[['auto','Auto',''],['oepnv','Bus / Bahn',''],['bahn','Bergbahn','']]},
-{id:'ges',type:'multi',t:'Gibt es gesundheitliche Besonderheiten?',h:'Damit die Reiseapotheke passt. Mehrere Antworten möglich.',o:[['keine','Keine',''],['dauer','Dauermedikamente',''],['allergie','Allergien','z. B. Insektenstiche, Pollen'],['knie','Knie / Gelenke',''],['blasen','Neigt zu Blasen',''],['hoehe','Empfindlich in der Höhe','']]},
-{id:'extra',type:'multi',t:'Was habt ihr noch vor?',h:'Optional – mehrere Antworten möglich.',o:[['keine','Nichts Besonderes',''],['foto','Fotografieren',''],['baden','Baden im Bergsee',''],['fern','Tiere beobachten','Fernglas'],['abend','Abende auf der Hütte','Spiele, Lesen']]}
+{id:'ges',type:'multi',t:'Gibt es gesundheitliche Besonderheiten?',h:'Mehrere Antworten möglich.',o:[['keine','Keine',''],['dauer','Dauermedikamente',''],['allergie','Allergien','z. B. Insektenstiche, Pollen'],['knie','Knie / Gelenke',''],['blasen','Neigt zu Blasen',''],['hoehe','Empfindlich in der Höhe','']]},
+{id:'extra',type:'multi',t:'Was habt ihr noch vor?',h:'Mehrere Antworten möglich.',o:[['keine','Nichts Besonderes',''],['foto','Fotografieren',''],['baden','Baden im Bergsee',''],['fern','Tiere beobachten','Fernglas'],['abend','Abende auf der Hütte','Spiele, Lesen']]}
 ];
 const L=(id,v)=>{const q=Q.find(x=>x.id===id);const o=q&&q.o&&q.o.find(x=>x[0]===v);return o?o[1]:''};
 const vis=()=>Q.filter(q=>!q.show||q.show(S.a));
