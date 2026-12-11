@@ -351,7 +351,7 @@ function renderQ(){
   card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const o=q.o.find(x=>x[0]===b.dataset.n),z=b.dataset.dn!=null?S.a[q.id][+b.dataset.dn]:S.a[q.id];const s=o[3],v0=z[o[0]],dd=+b.dataset.d,nv=dd>0?Math.floor(v0/s+1e-9)*s+s:Math.ceil(v0/s-1e-9)*s-s;z[o[0]]=Math.max(o[4],Math.min(o[5],Math.round(nv*100)/100));save();renderQ()});
   card.querySelectorAll('[data-ni]').forEach(i=>i.onchange=()=>{const o=q.o.find(x=>x[0]===i.dataset.ni),z=i.dataset.dn!=null?S.a[q.id][+i.dataset.dn]:S.a[q.id];let n;{const s=String(i.value).trim(),m=o[6]==='time'?/^(\d{1,2})(?:[:.,](\d{1,2}))?$/.exec(s):/^(\d{1,2}):(\d{2})$/.exec(s);n=m?+m[1]+(m[2]?(m[2].length===1?+m[2]*10:+m[2])/60:0):parseFloat(s.replace(',','.'))}if(isFinite(n)){n=o[3]%1===0?Math.round(n):Math.round(n*100)/100;z[o[0]]=Math.max(o[4],Math.min(o[5],n))}save();renderQ()});
   card.querySelectorAll('[data-ki]').forEach(i=>i.onchange=()=>{const g=S.a.gruppe=S.a.gruppe||{},n=Math.round(parseFloat(String(i.value).replace(',','.')));if(isFinite(n))g[i.dataset.ki]=Math.max(0,Math.min(20,n));save();renderQ()});
-  const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
+  const dt=$('dt');if(dt)dt.oninput=dt.onchange=()=>{S.a.datum=dt.value||undefined;save();const of=card.querySelector('.opt[data-v=offen]');if(of)of.setAttribute('aria-pressed','false');$('next').disabled=!answered(q)};
   const tn=$('tname');if(tn)tn.oninput=()=>{S.a.name=tn.value.trim().slice(0,40)||undefined;save()};
   const bk=$('back');if(bk)bk.onclick=()=>{S.step--;save();renderQ();window.scrollTo({top:0})};
   $('next').onclick=next;
