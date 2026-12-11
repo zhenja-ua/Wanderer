@@ -193,10 +193,11 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 const KEY='bergplaner-v1';
 let S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)S=Object.assign(S,s)}catch(e){}
+{const gr=S.a.gruppe;if(gr&&gr.k4){gr.k8=(gr.k8||0)+gr.k4;gr.k4=0;if(S.a.pers)Object.keys(S.a.pers).filter(k=>k.startsWith('k4')).forEach(k=>delete S.a.pers[k])}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const PT=[['m','Mann',85],['f','Frau',68],['k13','Jugendliche/r',55],['k8','Kind 8–12 J.',32],['k4','Kind 4–7 J.',20]];
+const PT=[['m','Mann',85],['f','Frau',68],['k13','Jugendliche/r',55],['k8','Kind 4–12 J.',28]];
 const FIT=[['sport','Sportlich','trainiert regelmäßig'],['mittel','Mittelsportlich','ab und zu Sport'],['normal','Normal','im Alltag aktiv'],['un','Unsportlich','selten Bewegung']];
 const people=a=>{const g=Object.assign({},a.gruppe),o=[];PT.forEach(([k,l,kg])=>{for(let i=0;i<(g[k]||0);i++)o.push({id:k+i,k,label:l+(g[k]>1?' '+(i+1):''),kgDef:kg})});return o};
 const nDays=a=>multiDay(a)?((a.tage&&a.tage.n)||{w2:2,w5:5,w8:9}[a.dauer]||2):1;
@@ -209,12 +210,11 @@ const Q=[
 {id:'datum',type:'date',t:'Wann möchtest du wandern?',h:'Das Datum bestimmt Jahreszeit, Tageslicht und Zecken-Saison.'},
 {id:'dauer',type:'single',t:'Wie lange soll die Tour dauern?',o:[['halb','Halbtags','2–4 Stunden'],['tag','Ganztags','5–8 Stunden'],['w2','2–3 Tage','Wochenende mit Übernachtung'],['w5','4–7 Tage','Mehrtägige Tour'],['w8','Mehr als eine Woche','Weitwanderung']]},
 {id:'tage',type:'nums',t:'Wie viele Tage seid ihr unterwegs?',h:'Danach planst du die Verpflegung für jeden Tag einzeln.',show:multiDay,def:a=>({n:{w2:2,w5:5,w8:9}[a.dauer]||2}),o:[['n','Wandertage','Anzahl Tage',1,2,21]]},
-{id:'zeit',type:'daynums',t:'Wie lang ist die Tour?',h:'Eine grobe Schätzung reicht. Bei mehreren Tagen kannst du jeden Tag einzeln planen.',fill:a=>zDays(a),o:[['h','Stunden','Geschätzte Gehzeit – z. B. 5:30 für 5½ Std.',0.25,1,12,null,'hm'],['km','Geplante Strecke','Kilometer',1,1,40]]},
+{id:'zeit',type:'daynums',t:'Wie lang ist die Tour?',h:'Eine grobe Schätzung reicht. Bei mehreren Tagen kannst du jeden Tag einzeln planen.',fill:a=>zDays(a),o:[['h','Stunden','Geschätzte Gehzeit – z. B. 5:30 für 5½ Std.',0.25,1,12,null,'hm'],['km','Kilometer','Geplante Strecke',1,1,40]]},
 {id:'pause',type:'daynums',t:'Welche Pausen planst du?',h:'Dazu die Startzeit. Daraus berechnet der Planer, wie lange eure Wanderung dauert und wann ihr ankommt – bei mehreren Tagen für jeden Tag.',fill:a=>pDays(a),o:[['start','Startzeit','Uhrzeit',0.25,4,14,'time'],['kn','Kurze Pausen','Anzahl – trinken, durchatmen',1,0,10],['kd','Dauer einer kurzen Pause','Minuten',5,5,30],['ln','Lange Pausen','Anzahl – z. B. Mittag, Gipfel',1,0,4],['ld','Dauer einer langen Pause','Minuten',15,15,120]]},
 {id:'nacht',type:'single',t:'Wo übernachtet ihr?',show:multiDay,o:[['huette','Berghütte','Lager oder Zimmer'],['zelt','Zelt','Campingplatz oder erlaubter Platz'],['pension','Pension / Hotel','Im Tal oder Ort'],['mix','Gemischt','Hütte und Zelt']]},
-{id:'gruppe',type:'counts',t:'Wer kommt mit?',h:'Trag ein, wie viele Personen jeder Gruppe dabei sind – dich selbst eingeschlossen.',o:[['m','Männer',''],['f','Frauen',''],['k13','Jugendliche','13–17 Jahre'],['k8','Kinder','8–12 Jahre'],['k4','Kinder','4–7 Jahre'],['k0','Kleinkinder','0–3 Jahre, in der Trage']]},
+{id:'gruppe',type:'counts',t:'Wer kommt mit?',h:'Trag ein, wie viele Personen jeder Gruppe dabei sind – dich selbst eingeschlossen.',o:[['m','Männer',''],['f','Frauen',''],['k13','Jugendliche','13–17 Jahre'],['k8','Kinder','4–12 Jahre'],['k0','Kleinkinder','0–3 Jahre, in der Trage']]},
 {id:'pers',type:'people',t:'Wie fit ist jede Person?',h:'Gewicht und Fitness bestimmen, wie viel jede Person bequem tragen kann und wie schnell ihr seid. Schätzen reicht – Namen sind freiwillig.'},
-{id:'hund',type:'single',t:'Kommt ein Hund mit?',o:[['nein','Nein',''],['ja','Ja','Packliste für den Hund wird ergänzt']]},
 {id:'gebiet',type:'multi',t:'Wo wandert ihr?',h:'Mehrere Antworten möglich – z. B. Hochgebirge mit einem Stück Klettersteig.',o:[['mittel','Mittelgebirge','bis ca. 1.500 m, z. B. Schwäbische Alb, Schwarzwald'],['vor','Voralpen / Alpen','ca. 1.500–2.500 m'],['hoch','Hochgebirge','über 2.500 m'],['glet','Gletscher','Seil, Steigeisen, Pickel nötig'],['ks','Klettersteig','Helm, Gurt, Klettersteigset nötig']]},
 {id:'ks',type:'nums',t:'Wie lang ist der Klettersteig ungefähr?',h:'Die Länge steht meist in der Tourenbeschreibung oder im Topo. Eine Schätzung reicht.',show:a=>[].concat(a.gebiet||[]).includes('ks'),def:()=>({m:500}),o:[['m','Länge des Klettersteigs','Meter Steig, ungefähr',50,50,3000]]},
 {id:'schw',type:'single',t:'Wie schwierig ist die Tour?',o:[['leicht','Leicht','Breite Wege, wenig Steigung'],['mittel','Mittel','Bergwege, Trittsicherheit nötig'],['schwer','Schwer','Alpin, ausgesetzt, steil']]},
@@ -278,7 +278,7 @@ function renderQ(){
     body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div><div class="step"><button data-k="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><input type="text" inputmode="numeric" class="kgin" value="${(v||{})[o[0]]||0}" data-ki="${o[0]}" aria-label="${o[1]}${o[2]?' '+o[2]:''}"><button data-k="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
   }
   $('qcard').innerHTML=`<h2>${q.t}</h2><p class="help">${q.h||(q.type==='multi'?'Mehrere Antworten möglich.':'Wähle eine Antwort.')}</p>${body}
-  <div class="nav"><button class="btn" id="back" ${S.step===0?'disabled':''}>Zurück</button><button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></div>`;
+  <div class="nav"><button class="btn" id="back" ${S.step===0?'disabled':''}>Zurück</button><span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px">${S.ret&&answered(q)?'<button class="btn" id="toRes">Zum Zeitplan</button>':''}<button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></span></div>`;
   const card=$('qcard');
   card.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=S.a.essen[+b.dataset.day],x=b.dataset.v,i=d.indexOf(x);if(i<0)d.push(x);else d.splice(i,1);save();renderQ()});
   const cd=$('copyday');if(cd)cd.onclick=()=>{const v=S.a[q.id];S.a[q.id]=v.map(()=>JSON.parse(JSON.stringify(v[0])));save();renderQ()};
@@ -298,12 +298,14 @@ function renderQ(){
   const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
   $('back').onclick=()=>{S.step--;save();renderQ()};
   $('next').onclick=next;
+  const tr=$('toRes');if(tr)tr.onclick=()=>{S.ret=false;S.done=true;save();showRes();document.querySelector('.tab[data-t=zeit]').click()};
 }
-function next(){const qs=vis();if(!answered(qs[S.step]))return;if(S.step<qs.length-1){S.step++;save();renderQ();window.scrollTo({top:0})}else{S.done=true;save();showRes()}}
+function next(){const qs=vis();if(!answered(qs[S.step]))return;if(S.step<qs.length-1){S.step++;save();renderQ();window.scrollTo({top:0})}else{S.done=true;S.ret=false;save();showRes()}}
 
 // ---------- Planer-Logik ----------
 function build(a){
-  const g=Object.assign({m:0,f:0,k0:0,k4:0,k8:0,k13:0},a.gruppe);
+  a=Object.assign({},a,{hund:'nein'});
+  const g=Object.assign({m:0,f:0,k0:0,k4:0,k8:0,k13:0},a.gruppe);g.k8+=g.k4;g.k4=0;
   const W=new Set(a.wetter||[]),G=new Set(a.ges||[]),X=new Set(a.extra||[]),A=new Set(a.anreise||[]);
   const multi=multiDay(a),D=nDays(a),nights=multi?D-1:0;
   let ES=Array.isArray(a.essen)?a.essen.map(d=>Array.isArray(d)?d:[d]):[[a.essen==='selbst'?'brotzeit':a.essen||'brotzeit']];
@@ -537,8 +539,8 @@ function build(a){
   const why=[];let fac=1;
   const fF={sport:0.95,mittel:1,normal:1.1,un:1.25},fN={sport:'sportlich',mittel:'mittelsportlich',normal:'normal fit',un:'unsportlich'};
   const slow=ppl.filter(p=>!p.kid).sort((x,y)=>fF[y.fit]-fF[x.fit])[0];
-  const sf=slow?fF[slow.fit]:1,kf=g.k4?1.3:g.k8?1.15:g.k0?1.1:1;
-  if(kf>sf){fac=kf;why.push(`Tempo der ${g.k4?'Kinder (4–7 Jahre)':g.k8?'Kinder (8–12 Jahre)':'Gruppe mit Trage'} bestimmt das Tempo (+${Math.round((kf-1)*100)} %)`)}
+  const sf=slow?fF[slow.fit]:1,kf=g.k8?1.2:g.k0?1.1:1;
+  if(kf>sf){fac=kf;why.push(`Tempo der ${g.k8?'Kinder (4–12 Jahre)':'Gruppe mit Trage'} bestimmt das Tempo (+${Math.round((kf-1)*100)} %)`)}
   else{fac=sf;if(sf!==1)why.push(`${sf<1?'Alle sind sportlich':'Langsamste Person ist '+fN[slow.fit]+(slow.who!==slow.label||ppl.length>1?' ('+slow.who+')':'')} (${sf>1?'+':'−'}${Math.round(Math.abs(sf-1)*100)} %)`)}
   if(a.schw==='schwer'){fac*=1.1;why.push('Schwieriges Gelände (+10 %)')}
   if(W.has('schnee')){fac*=1.15;why.push('Schnee / Eis (+15 %)')}
@@ -570,7 +572,7 @@ function build(a){
   info.push(['Datum',dateTxt+(season?` – ${season}`:'')]);
   {const sp=Math.max(...ZD.map(z=>z.km/z.h));let t=ZD.length>1?ZD.map((z,i)=>`Tag ${i+1}: ${nf(z.h)} Std., ${nf(z.km)} km`).join(' · ')+`. Gesamt ${nf(sumH)} Std. Gehzeit und ${nf(sumKM)} km.`:`${nf(H)} Std. Gehzeit und ${nf(KM)} km (ca. ${nf(sp)} km/h).`;
    if(sp>4.5)t+=' Das Tempo ist sehr sportlich – im Gebirge mit Höhenmetern lieber mehr Zeit einplanen.';
-   if(g.k4&&KM>8)t+=' Für Kinder von 4–7 Jahren sind meist 5–8 km pro Tag ein gutes Maß.';else if(g.k8&&KM>14)t+=' Für Kinder von 8–12 Jahren sind meist 8–14 km pro Tag ein gutes Maß.';
+   if(g.k8&&KM>10)t+=' Für Kinder von 4–12 Jahren sind je nach Alter meist 5–14 km pro Tag ein gutes Maß – jüngere eher 5–8 km.';
    info.push(['Strecke & Zeit',t])}
   {const un=ppl.filter(p=>p.fit==='un'),sp=ppl.filter(p=>p.fit==='sport');
    if(un.length)info.push(['Kondition',`Tempo nach ${un.length===1?un[0].who:'den Personen mit wenig Kondition'} richten: Gehzeit eher 20–30 % länger planen und öfter Pause machen.`]);
@@ -627,14 +629,20 @@ let mapW=0;
 function drawMap(){
   const el=$('map'),cw=el.clientWidth;if(!cw)return;mapW=cw;
   const W=Math.max(260,cw-20),cols=W>=600?2:1,G=24,colW=(W-(cols-1)*G)/cols,LH=18,PH=36,GAP=22,CH=76,top=CH+36;
-  const mx=Math.max(14,Math.floor((colW-60)/7));
-  const wrap=s=>{const o=[];let cur='';String(s).split(' ').forEach(w=>{while(w.length>mx){if(cur){o.push(cur);cur=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if(!cur)cur=w;else if((cur+' '+w).length<=mx)cur+=' '+w;else{o.push(cur);cur=w}});if(cur)o.push(cur);return o};
+  const cv=drawMap.cv||(drawMap.cv=document.createElement('canvas').getContext('2d'));
+  const FI='13.5px Barlow, sans-serif',FT='700 18px "Barlow Condensed", sans-serif';
+  const tw=(s,f)=>{cv.font=f||FI;return cv.measureText(s).width};
+  const maxT=colW-58;
+  const wrap=s=>{const o=[];let cur='';String(s).split(' ').forEach(w=>{while(w.length>2&&tw(w)>maxT){if(cur){o.push(cur);cur=''}let k=w.length-1;while(k>2&&tw(w.slice(0,k)+'-')>maxT)k--;o.push(w.slice(0,k)+'-');w=w.slice(k)}if(!cur)cur=w;else if(tw(cur+' '+w)<=maxT)cur+=' '+w;else{o.push(cur);cur=w}});if(cur)o.push(cur);return o};
   const B=P.br.map(b=>{const it=b.l.filter(Boolean).map(wrap),n=it.reduce((t,x)=>t+x.length,0);return {t:b.t,it,h:PH+(it.length?10+n*LH:0)}});
   const total=B.reduce((t,b)=>t+b.h+GAP,0),C=[...Array(cols)].map(()=>[]);let ci=0,acc=0;
   B.forEach(b=>{if(ci<cols-1&&acc>0&&acc+b.h/2>total/cols){ci++;acc=0}C[ci].push(b);acc+=b.h+GAP});
   let out='',lines='',maxY=top;const cx=W/2;
-  C.forEach((col,c)=>{const x0=c*(colW+G),tx=x0+8;let y=top;const ys=[];
-    col.forEach(b=>{const py=y+PH/2;ys.push(py);const pw=Math.min(colW-24,b.t.length*10+40);
+  const pwOf=b=>Math.min(colW-24,Math.ceil(tw(b.t,FT))+36);
+  const cwOf=col=>Math.min(colW,Math.max(0,...col.map(b=>Math.max(24+pwOf(b),58+Math.max(0,...b.it.flat().map(l=>tw(l)))))));
+  const CW=C.map(cwOf),sumW=CW.reduce((t,w)=>t+w,0)+G*Math.max(0,C.filter(c=>c.length).length-1);let xs=Math.max(0,(W-sumW)/2-4);const X0=CW.map(w=>{const x=xs;xs+=w+G;return x});
+  C.forEach((col,c)=>{const x0=X0[c],tx=x0+8;let y=top;const ys=[];
+    col.forEach(b=>{const py=y+PH/2;ys.push(py);const pw=pwOf(b);
       lines+=`<line x1="${tx}" y1="${py}" x2="${x0+24}" y2="${py}" stroke="var(--rock)" stroke-width="2.5"/>`;
       out+=`<rect x="${x0+24}" y="${y}" width="${pw}" height="${PH}" rx="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${x0+24+pw/2}" y="${py+6}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="18" fill="var(--ink)">${esc(b.t)}</text>`;
       let iy=y+PH+10,last=0;const dx=x0+44;
@@ -650,6 +658,7 @@ function drawMap(){
   <text x="${cx}" y="58" text-anchor="middle" font-size="13" fill="#1d2226">${esc(ctr.length>36?ctr.slice(0,35)+'…':ctr)}</text>${out}</svg>`;
 }
 new ResizeObserver(()=>{const w=$('map').clientWidth;if(P&&w&&w!==mapW)drawMap()}).observe($('map'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(P){mapW=0;drawMap()}});
 function drawMapOld(){
   const br=P.br,left=br.slice(0,Math.ceil(br.length/2)),right=br.slice(Math.ceil(br.length/2));
   const LH=19,GAP=26,bh=b=>Math.max(46,b.l.length*LH+10);
@@ -700,9 +709,11 @@ function drawTime(){
     <div><span>Abweichung</span><b>${dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'}</b><span>${dv>15?'länger als geplant':dv<-15?'kürzer als geplant':'Plan ist realistisch'}</span></div></div>
     <div class="tl"><b>Dein Plan</b>${bar(d.sPlan)}<small>${fmtD(d.planW)} gehen + ${fmtD(d.planP)} Pausen</small>
     <b>Realistisch</b>${bar(d.sReal)}<small>${fmtD(d.realW)} gehen + ${fmtD(d.realP)} Pausen</small></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="btn" data-pz="${i}" style="min-height:44px;padding:6px 16px">Pausen anpassen</button></div>
     <p class="warn">Zusätzlich ca. ${fmtD(d.buffer)} Puffer einplanen.${T.sun&&d.sReal.end+d.buffer/60>T.sun-0.5?' Knapp vor Sonnenuntergang – lieber früher starten.':''}</p>
     <details${many?'':' open'}><summary class="pz" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Ablauf realistisch</summary><ul class="sch">${d.sReal.out.map(x=>`<li><span class="t">${fmtT(x[2])}</span><span class="${x[0]==='Gehen'?'':'pz'}">${x[0]}</span><span class="d">${fmtD(x[1])}</span></li>`).join('')}<li><span class="t">${fmtT(d.sReal.end)}</span><span class="pz">Ankunft</span><span class="d"></span></li></ul></details></div>`});
   $('pzeit').innerHTML=h;
+  document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>{const qi=vis().findIndex(q=>q.id==='pause');if(qi<0)return;S.done=false;S.step=qi;S.ret=true;save();$('res').style.display='none';$('wiz').style.display='block';renderQ();const c=$('qcard').querySelectorAll('.pc')[+b.dataset.pz];(c||$('qcard')).scrollIntoView({block:'start'})});
 }
 const fmtG=g=>g>=1000?nf(Math.round(g/100)/10)+' kg':Math.round(g)+' g';
 const wLbl=w=>{if(!w)return '';if(w.worn)return `<span class="wg">${w.hand?'in der Hand':'am Körper'}</span>`;if(!w.g)return '';return `<span class="wg">${fmtG(w.g*w.q)}${w.per==='big'||w.per==='all'||w.per==='kid'||w.per==='f'?'<br>je Person':''}</span>`};
@@ -728,10 +739,10 @@ function drawList(){
 function foldLabel(){const ds=[...document.querySelectorAll('#plist details.grp')];$('fold').textContent=ds.some(d=>d.open)?'Alle zuklappen':'Alle aufklappen'}
 function drawInfo(){
   $('pinfo').innerHTML=`<div class="sec"><h3>Infos &amp; Sicherheit</h3><ul class="info">${P.info.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></div>
-  <div class="sec"><h3>Deine Antworten</h3><ul class="info">${vis().map(q=>{const v=S.a[q.id];let t;if(q.type==='counts')t=q.o.filter(o=>(v||{})[o[0]]).map(o=>`${v[o[0]]}× ${o[1]}${o[2]?' ('+o[2]+')':''}`).join(', ');else if(q.type==='multi')t=(v||[]).map(x=>L(q.id,x)).join(', ');else if(q.type==='nums')t=q.o.map(o=>`${o[1]}: ${nf((v||{})[o[0]]||0)} ${o[2]}`).join(', ');else if(q.type==='daynums')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+q.o.map(o=>o[6]?fmtT(d[o[0]]):o[7]==='hm'?fmtHM(d[o[0]])+' Std.':nf(d[o[0]])+' '+o[2].split(' ')[0]).join(', ')).join(' · ');else if(q.type==='meals')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+mealTxt(d)).join(' · ');else if(q.type==='people')t=people(S.a).map(p=>{const x=(v||{})[p.id]||{};return `${x.name||p.label}: ${x.kg||p.kgDef} kg, ${(FIT.find(f=>f[0]===x.fit)||['',''])[1]}`}).join(' · ');else if(q.type==='date')t=v==='offen'?'Noch offen':new Date(v+'T12:00').toLocaleDateString('de-DE');else t=L(q.id,v);return `<li><b>${esc(q.t)}</b> ${esc(t)}</li>`}).join('')}</ul></div>`;
+  <div class="sec"><h3>Deine Antworten</h3><ul class="info">${vis().map(q=>{const v=S.a[q.id];let t;if(q.type==='counts')t=q.o.filter(o=>(v||{})[o[0]]).map(o=>`${v[o[0]]}× ${o[1]}${o[2]?' ('+o[2]+')':''}`).join(', ');else if(q.type==='multi')t=(v||[]).map(x=>L(q.id,x)).join(', ');else if(q.type==='nums')t=q.o.map(o=>`${o[1]}: ${nf((v||{})[o[0]]||0)} ${o[2]}`).join(', ');else if(q.type==='daynums')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+q.o.map(o=>o[6]?fmtT(d[o[0]]):o[7]==='hm'?fmtHM(d[o[0]])+' Std.':nf(d[o[0]])+' '+(o[0]==='km'?'km':o[2].split(' ')[0])).join(', ')).join(' · ');else if(q.type==='meals')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+mealTxt(d)).join(' · ');else if(q.type==='people')t=people(S.a).map(p=>{const x=(v||{})[p.id]||{};return `${x.name||p.label}: ${x.kg||p.kgDef} kg, ${(FIT.find(f=>f[0]===x.fit)||['',''])[1]}`}).join(' · ');else if(q.type==='date')t=v==='offen'?'Noch offen':new Date(v+'T12:00').toLocaleDateString('de-DE');else t=L(q.id,v);return `<li><b>${esc(q.t)}</b> ${esc(t)}</li>`}).join('')}</ul></div>`;
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));['map','list','zeit','info'].forEach(n=>$('p'+n).hidden=n!==t.dataset.t)});
-$('edit').onclick=()=>{S.done=false;S.step=0;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
+$('edit').onclick=()=>{S.done=false;S.step=0;S.ret=false;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
 $('restart').onclick=()=>{S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
 $('open').onclick=()=>{openOnly=!openOnly;drawList()};
 $('fold').onclick=()=>{const ds=[...document.querySelectorAll('#plist details.grp')],close=ds.some(d=>d.open);S.closed={};ds.forEach(d=>{S.closed[d.dataset.sec]=close});save();drawList()};
