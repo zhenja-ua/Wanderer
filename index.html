@@ -35,6 +35,18 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FFB2
 <style>
 .top{max-width:860px;margin:0 auto;padding:24px max(5vw,16px) 0;display:flex;align-items:center;gap:10px}
 .top b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;letter-spacing:.3px}
+.newbtn{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #F28C28;background:transparent;color:#F3F1EA;font-weight:600;font-size:15px}
+.newbtn svg{width:18px;height:18px}
+.resume{max-width:860px;margin:14px auto 0;padding:0 max(5vw,16px)}
+.resume>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px;border-radius:22px;background:rgba(242,140,40,.14);border:1px solid rgba(242,140,40,.35)}
+.resume p{margin:0;flex:1 1 200px;font-size:15px}
+.resume .btn{min-height:44px;padding:8px 16px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(3,10,7,.65);display:grid;place-items:end center;padding:16px}
+.sheet[hidden]{display:none}
+.sheet>div{width:100%;max-width:520px;margin-bottom:calc(8px + env(safe-area-inset-bottom));padding:22px 20px 18px;border-radius:26px;background:#123526;border:1px solid rgba(255,255,255,.12)}
+.sheet h2{font-size:28px}
+.sheet p{margin:8px 0 16px;color:#C5D6CC}
+.sheet .row{display:flex;gap:10px}.sheet .row .btn{flex:1;min-height:52px}
 .hero{display:block;width:100%;max-width:440px;height:auto;margin:4px auto 0}
 .wtitle h1{font-size:clamp(38px,9vw,48px);line-height:1.02}
 .wtitle p{margin:6px 0 0;color:var(--mut);font-size:17px}
@@ -50,7 +62,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #FFB2
 <header class="top">
   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="#F28C28" stroke-width="2"/><path d="M7 30 L16 15 L21 22 L25 17 L33 30 Z" fill="#F28C28"/><circle cx="28" cy="11" r="3" fill="#FFD7A8"/></svg>
   <b>Bergwanderer</b>
+  <button class="newbtn" id="newplan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neuer Plan</button>
 </header>
+<div class="resume" id="resume" hidden><div><p id="resumetx">Das ist deine letzte Tour. Du kannst weiterplanen oder neu anfangen.</p><button class="btn" id="resumeok" type="button">Weiter</button><button class="btn pri" id="resumenew" type="button">Neuen Plan starten</button></div></div>
 
 <style>
 main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) calc(120px + env(safe-area-inset-bottom))}
@@ -211,6 +225,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
   <button class="tab" role="tab" data-t="zeit" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Zeitplan</button>
 </nav>
 <div id="toast" role="status"></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheett"><div><h2 id="sheett">Neuen Plan starten?</h2><p>Deine bisherigen Antworten, Haken und eigenen Punkte werden gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="row"><button class="btn" id="sheetno" type="button">Abbrechen</button><button class="btn pri" id="sheetyes" type="button">Neu starten</button></div></div></div>
 
 <script>
 {
@@ -751,7 +766,12 @@ document.querySelectorAll('.bnav .tab').forEach(b=>b.onclick=()=>{const t=b.data
   if($('res').style.display!=='block'){if(!allAns()){toast('Bitte zuerst alle Fragen beantworten');return}S.done=true;S.ret=false;save();showRes()}
   showTab(t);window.scrollTo({top:0})});
 $('edit').onclick=()=>{S.done=false;S.step=0;S.ret=false;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
-$('restart').onclick=()=>{S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
+function freshPlan(){S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};save();$('resume').hidden=true;$('sheet').hidden=true;curTab='map';$('res').style.display='none';$('wiz').style.display='block';renderQ();window.scrollTo({top:0})}
+const askNew=()=>{$('sheet').hidden=false;$('sheetno').focus()};
+$('restart').onclick=askNew;$('newplan').onclick=askNew;$('resumenew').onclick=askNew;
+$('sheetno').onclick=()=>{$('sheet').hidden=true};$('sheetyes').onclick=freshPlan;
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
+$('resumeok').onclick=()=>{$('resume').hidden=true};
 $('open').onclick=()=>{openOnly=!openOnly;drawList()};
 $('fold').onclick=()=>{const ds=[...document.querySelectorAll('#plist details.grp')],close=ds.some(d=>d.open);S.closed={};ds.forEach(d=>{S.closed[d.dataset.sec]=close});save();drawList()};
 $('reset').onclick=()=>{S.checked={};save();drawList()};
@@ -761,6 +781,7 @@ $('copy').onclick=async()=>{
   const txt='Packliste – '+P.summary+'\n\nRucksackgewicht ('+P.pack.mode+')\n'+P.pack.rows.map(x=>'- '+x.who+': ca. '+nf(x.est)+' kg, Richtwert bis '+nf(x.max)+' kg').join('\n')+'\n\n'+P.secs.map((s,i)=>(i+1)+'. '+s.t+(s.sub?' ('+s.sub+')':'')+'\n'+s.items.map(i=>(S.checked[keyOf(s.t,i.t)]?'[x] ':'[ ] ')+i.t+(i.n?' – '+i.n:'')).join('\n')).join('\n\n')+(S.own.length?'\n\n'+(P.secs.length+1)+'. Eigene Punkte\n'+S.own.map(t=>'[ ] '+t).join('\n'):'')+'\n\nZeitplan\n'+P.time.days.map((d,i)=>(P.time.days.length>1?'Tag '+(i+1)+': ':'')+nf(d.h)+' Std., '+nf(d.km)+' km\n- Geplant: '+fmtD(d.planT)+' (Ankunft ca. '+fmtT(d.sPlan.end)+' Uhr)\n- Realistisch: '+fmtD(d.realT)+' (Ankunft ca. '+fmtT(d.sReal.end)+' Uhr)\n'+d.sReal.out.map(x=>'  '+fmtT(x[2])+' '+x[0]+' ('+fmtD(x[1])+')').join('\n')).join('\n\n')+'\n\nInfos\n'+P.info.map(x=>'- '+x[0]+': '+x[1]).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Checkliste kopiert')}catch(e){toast('Kopieren nicht möglich')}
 };
+{const a=S.a||{},has=S.done||S.step>0||Object.keys(a).some(k=>k!=='gruppe');if(has){$('resume').hidden=false;$('resumetx').textContent=S.done?'Das ist deine letzte Tour. Du kannst sie weiter nutzen oder einen neuen Plan starten.':'Du hast eine Tour angefangen. Du kannst weitermachen oder einen neuen Plan starten.'}}
 if(S.done)showRes();else renderQ();
 }
 </script>
