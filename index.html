@@ -178,6 +178,9 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 .tl .bar i{display:block;height:100%}
 .tl .w{background:#5FA582}.tl .p{background:#F28C28}
 .tl small{grid-column:2;color:var(--mut);font-size:14px;margin-top:-4px}
+.tl>b{align-self:start;line-height:24px}
+.tt{position:relative;height:18px;margin-top:4px;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.tt span{position:absolute;top:0;left:0;white-space:nowrap}.tt span+span{transform:translateX(-100%)}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .big div{background:var(--card);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:12px}
 .big div:last-child{background:#F28C28;color:#1E1206;border-color:#F28C28}.big div:last-child span{color:#1E1206}
@@ -719,7 +722,7 @@ function drawPack(){
 }
 function drawTime(){
   const T=P.time,many=T.days.length>1,mx=Math.max(...T.days.map(d=>Math.max(d.planT,d.realT)));
-  const bar=s=>`<div class="bar">${s.out.map(x=>`<i class="${x[0]==='Gehen'?'w':'p'}" style="width:${x[1]/mx*100}%" title="${x[0]}"></i>`).join('')}</div>`;
+  const bar=s=>{const w=Math.min(100,s.out.reduce((t,x)=>t+x[1],0)/mx*100);return `<div><div class="bar">${s.out.map(x=>`<i class="${x[0]==='Gehen'?'w':'p'}" style="width:${x[1]/mx*100}%" title="${x[0]}"></i>`).join('')}</div><div class="tt"><span>${fmtT(s.out[0][2])}</span><span style="left:${w}%">${fmtT(s.end)}</span></div></div>`};
   const tot=T.days.reduce((t,d)=>[t[0]+d.planT,t[1]+d.realT],[0,0]);
   let h=`<div class="sec"><h3>Zeitplan<span>${many?T.days.length+' Tage':'Tagestour'}</span></h3>`;
   if(many)h+=`<div class="big"><div><span>Geplant gesamt</span><b>${fmtD(tot[0])}</b></div><div><span>Realistisch gesamt</span><b>${fmtD(tot[1])}</b></div><div><span>Abweichung</span><b>${(()=>{const dv=Math.round((tot[1]-tot[0])/5)*5;return dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'})()}</b></div></div>`;
