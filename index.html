@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 </style>
 <header class="top">
   <div class="in">
-    <h1>Bergwanderer</h1>
+    <h1>Bergwander-Planer</h1>
     <p>Beantworte ein paar Fragen. Am Ende bekommst du eine Mindmap deiner Tour und eine Packliste zum Abhaken.</p>
   </div>
   <svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
@@ -83,7 +83,9 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 .pc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ph b{font-size:18px}.ph input{max-width:200px;min-height:44px;padding:8px 10px}
-.kgin{width:64px!important;max-width:64px;text-align:center;padding:8px 4px!important;font-weight:600}
+.kgin{width:64px!important;max-width:64px;text-align:center;padding:8px 4px!important;font-weight:600;font-size:16px;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;min-height:44px}
+.unit{font-size:14px;color:var(--mut);order:3;margin-right:-2px}.step{flex-wrap:nowrap}.step .unit+button,.step .unit~input{order:2}.step .unit~button:last-child{order:4}
+.tin{width:104px!important;max-width:104px;-webkit-appearance:none;appearance:none}
 .lbl{margin:8px 0 6px;font-weight:600}
 .fit{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.fit .opt{min-height:48px;padding:8px 10px}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
@@ -103,7 +105,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 .tab{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:600}
 .tab[aria-selected=true]{background:var(--sign);border-color:var(--sign);color:var(--signink)}
 .mapwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
-.mapwrap svg{display:block;min-width:760px;width:100%;height:auto}
+.mapwrap svg{display:block;width:100%;height:auto}
 .hint{font-size:14px;color:var(--mut);margin:8px 2px 0}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
 .sec h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -171,7 +173,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
       <button class="tab" role="tab" data-t="zeit" aria-selected="false">Zeitplan</button>
       <button class="tab" role="tab" data-t="info" aria-selected="false">Infos &amp; Sicherheit</button>
     </div>
-    <div id="pmap"><div class="mapwrap" id="map"></div><p class="hint">Auf dem Handy seitlich wischen oder zoomen, um alles zu sehen.</p></div>
+    <div id="pmap"><div class="mapwrap" id="map"></div></div>
     <div id="plist" hidden>
       <div class="tools"><button class="btn pri" id="copy">Checkliste kopieren</button><button class="btn" id="open">Nur Offene zeigen</button><button class="btn" id="reset">Haken zurücksetzen</button><button class="btn" id="fold">Alle zuklappen</button></div>
       <div id="pack"></div>
@@ -207,7 +209,7 @@ const Q=[
 {id:'datum',type:'date',t:'Wann möchtest du wandern?',h:'Das Datum bestimmt Jahreszeit, Tageslicht und Zecken-Saison.'},
 {id:'dauer',type:'single',t:'Wie lange soll die Tour dauern?',o:[['halb','Halbtags','2–4 Stunden'],['tag','Ganztags','5–8 Stunden'],['w2','2–3 Tage','Wochenende mit Übernachtung'],['w5','4–7 Tage','Mehrtägige Tour'],['w8','Mehr als eine Woche','Weitwanderung']]},
 {id:'tage',type:'nums',t:'Wie viele Tage seid ihr unterwegs?',h:'Danach planst du die Verpflegung für jeden Tag einzeln.',show:multiDay,def:a=>({n:{w2:2,w5:5,w8:9}[a.dauer]||2}),o:[['n','Wandertage','Anzahl Tage',1,2,21]]},
-{id:'zeit',type:'daynums',t:'Wie lang ist die Tour?',h:'Eine grobe Schätzung reicht. Bei mehreren Tagen kannst du jeden Tag einzeln planen.',fill:a=>zDays(a),o:[['h','Geschätzte Gehzeit','Stunden',0.5,1,12],['km','Geplante Strecke','Kilometer',1,1,40]]},
+{id:'zeit',type:'daynums',t:'Wie lang ist die Tour?',h:'Eine grobe Schätzung reicht. Bei mehreren Tagen kannst du jeden Tag einzeln planen.',fill:a=>zDays(a),o:[['h','Stunden','Geschätzte Gehzeit – z. B. 5:30 für 5½ Std.',0.25,1,12,null,'hm'],['km','Geplante Strecke','Kilometer',1,1,40]]},
 {id:'pause',type:'daynums',t:'Welche Pausen planst du?',h:'Dazu die Startzeit. Daraus berechnet der Planer, wie lange eure Wanderung dauert und wann ihr ankommt – bei mehreren Tagen für jeden Tag.',fill:a=>pDays(a),o:[['start','Startzeit','Uhrzeit',0.25,4,14,'time'],['kn','Kurze Pausen','Anzahl – trinken, durchatmen',1,0,10],['kd','Dauer einer kurzen Pause','Minuten',5,5,30],['ln','Lange Pausen','Anzahl – z. B. Mittag, Gipfel',1,0,4],['ld','Dauer einer langen Pause','Minuten',15,15,120]]},
 {id:'nacht',type:'single',t:'Wo übernachtet ihr?',show:multiDay,o:[['huette','Berghütte','Lager oder Zimmer'],['zelt','Zelt','Campingplatz oder erlaubter Platz'],['pension','Pension / Hotel','Im Tal oder Ort'],['mix','Gemischt','Hütte und Zelt']]},
 {id:'gruppe',type:'counts',t:'Wer kommt mit?',h:'Trag ein, wie viele Personen jeder Gruppe dabei sind – dich selbst eingeschlossen.',o:[['m','Männer',''],['f','Frauen',''],['k13','Jugendliche','13–17 Jahre'],['k8','Kinder','8–12 Jahre'],['k4','Kinder','4–7 Jahre'],['k0','Kleinkinder','0–3 Jahre, in der Trage']]},
@@ -228,6 +230,7 @@ const vis=()=>Q.filter(q=>!q.show||q.show(S.a));
 const zDef=d=>({halb:{h:3,km:8},tag:{h:6,km:14}}[d]||{h:5.5,km:14});
 const fmtT=h=>{h=((h%24)+24)%24;const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const fmtD=min=>{min=Math.round(min/5)*5;const h=Math.floor(min/60),m=min%60;return h?`${h} Std.${m?' '+m+' Min.':''}`:`${m} Min.`};
+const fmtHM=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const pDef=H=>{return {start:8,kn:Math.max(0,Math.round(H/1.5)-(H>=4?1:0)),kd:10,ln:H>=4?1:0,ld:45}};
 const dayArr=(v,n,def)=>{let x=Array.isArray(v)?v.slice():v&&typeof v==='object'?[v]:[];x=x.map(o=>Object.assign({},o));while(x.length<n)x.push(x.length?Object.assign({},x[x.length-1]):def(x.length));return x.slice(0,n)};
 const zDays=a=>dayArr(a.zeit,nDays(a),()=>zDef(a.dauer));
@@ -235,6 +238,8 @@ const pDays=a=>{const z=zDays(a);return dayArr(a.pause,z.length,i=>pDef(z[i].h))
 const nf=n=>String(Math.round(n*10)/10).replace('.',',');
 const answered=q=>{const v=S.a[q.id];if(q.type==='people')return people(S.a).every(p=>v&&v[p.id]&&v[p.id].fit);if(q.type==='nums')return q.o.every(o=>v&&v[o[0]]!=null);if(q.type==='daynums')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>q.o.every(o=>d[o[0]]!=null));if(q.type==='meals')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>Array.isArray(d)&&d.length);if(q.type==='counts')return Object.values(v||{}).reduce((s,n)=>s+n,0)>0;if(q.type==='multi')return v&&v.length>0;return !!v};
 
+const UNIT={h:'Std.',km:'km',kd:'Min.',ld:'Min.',m:'m'};
+const fld=(o,val,dn)=>{const d=dn!=null?` data-dn="${dn}"`:'',u=UNIT[o[0]]?`<span class="unit">${UNIT[o[0]]}</span>`:'';return u+(o[6]?`<input type="time" class="kgin tin" step="900" value="${fmtT(val)}" data-ni="${o[0]}"${d} aria-label="${o[1]}">`:`<input type="text" inputmode="${o[7]==='hm'?'text':'decimal'}" class="kgin" value="${o[7]==='hm'?fmtHM(val):nf(val)}" data-ni="${o[0]}"${d} aria-label="${o[1]}">`)};
 function renderQ(){
   const qs=vis();if(S.step>=qs.length)S.step=qs.length-1;
   const q=qs[S.step];if(q.type==='nums'&&!S.a[q.id]){S.a[q.id]=q.def(S.a);save()}
@@ -261,16 +266,16 @@ function renderQ(){
   }else if(q.type==='daynums'){
     const n=v.length,z=zDays(S.a);
     body=v.map((d,i)=>`<div class="pc"><div class="ph"><b>${n>1?'Tag '+(i+1):'Pro Tag'}</b>${n>1&&i===0?`<button class="btn" id="copyday" style="min-height:40px;padding:4px 14px">Für alle Tage übernehmen</button>`:''}</div>
-    ${q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-dn="${i}" data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output style="width:${o[6]?60:48}px">${o[6]?fmtT(d[o[0]]):nf(d[o[0]])}</output><button data-dn="${i}" data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('')}
+    ${q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-dn="${i}" data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button>${fld(o,d[o[0]],i)}<button data-dn="${i}" data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('')}
     <p class="note" style="margin-top:6px">${q.id==='zeit'?`Ca. ${nf(d.km/d.h)} km/h – im Gebirge sind 3–4 km/h normal, mit vielen Höhenmetern oder Kindern eher 2–3 km/h.`:(()=>{const H=z[i].h,pm=d.kn*d.kd+d.ln*d.ld;return `${fmtD(H*60)} gehen + ${fmtD(pm)} Pausen = <b>${fmtD(H*60+pm)}</b>, Ankunft ca. <b>${fmtT(d.start+H+pm/60)} Uhr</b>.`})()}</p></div>`).join('')+(q.id==='pause'?'<p class="note">Wie realistisch das ist, siehst du im Ergebnis unter „Zeitplan“.</p>':'');
   }else if(q.type==='nums'){
-    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output style="width:${o[6]?60:48}px">${o[6]?fmtT(v[o[0]]):nf(v[o[0]])}</output><button data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
+    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button>${fld(o,v[o[0]])}<button data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
     if(q.id==='pause'){const H=(S.a.zeit||zDef(S.a.dauer)).h,pm=v.kn*v.kd+v.ln*v.ld;body+=`<p class="note">Geplant: ${fmtD(H*60)} gehen + ${fmtD(pm)} Pausen = <b>${fmtD(H*60+pm)}</b>, Ankunft ca. <b>${fmtT(v.start+H+pm/60)} Uhr</b>. Wie realistisch das ist, siehst du im Ergebnis unter „Zeitplan“.</p>`}
     const sp=v.km/v.h;
     if(q.id==='ks'){const t=v.m/400*60;body+=`<p class="note">Faustregel: ca. 300–500 m Steig pro Stunde, also etwa <b>${fmtD(v.m/500*60)} bis ${fmtD(v.m/300*60)}</b> im Steig – plus Zu- und Abstieg. Diese Zeit gehört in deine geplante Gehzeit.</p>`}
     if(q.id==='zeit')body+=`<p class="note">Das sind ca. ${nf(sp)} km/h. Im Gebirge sind 3–4 km/h normal, mit vielen Höhenmetern oder Kindern eher 2–3 km/h.</p>`;
   }else{
-    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div><div class="step"><button data-k="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output>${(v||{})[o[0]]||0}</output><button data-k="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
+    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div><div class="step"><button data-k="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><input type="text" inputmode="numeric" class="kgin" value="${(v||{})[o[0]]||0}" data-ki="${o[0]}" aria-label="${o[1]}${o[2]?' '+o[2]:''}"><button data-k="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
   }
   $('qcard').innerHTML=`<h2>${q.t}</h2><p class="help">${q.h||(q.type==='multi'?'Mehrere Antworten möglich.':'Wähle eine Antwort.')}</p>${body}
   <div class="nav"><button class="btn" id="back" ${S.step===0?'disabled':''}>Zurück</button><button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></div>`;
@@ -288,6 +293,8 @@ function renderQ(){
   });
   card.querySelectorAll('.step button[data-k]').forEach(b=>b.onclick=()=>{const g=S.a.gruppe=S.a.gruppe||{};g[b.dataset.k]=Math.max(0,Math.min(20,(g[b.dataset.k]||0)+ +b.dataset.d));save();renderQ()});
   card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const o=q.o.find(x=>x[0]===b.dataset.n),z=b.dataset.dn!=null?S.a[q.id][+b.dataset.dn]:S.a[q.id];z[o[0]]=Math.max(o[4],Math.min(o[5],Math.round((z[o[0]]+o[3]*b.dataset.d)*100)/100));save();renderQ()});
+  card.querySelectorAll('[data-ni]').forEach(i=>i.onchange=()=>{const o=q.o.find(x=>x[0]===i.dataset.ni),z=i.dataset.dn!=null?S.a[q.id][+i.dataset.dn]:S.a[q.id];let n;if(o[6]){const m=/^(\d{1,2}):(\d{2})/.exec(i.value);n=m?+m[1]+ +m[2]/60:NaN}else{const m=/^(\d{1,2}):(\d{2})$/.exec(String(i.value).trim());n=m?+m[1]+ +m[2]/60:parseFloat(String(i.value).replace(',','.'))}if(isFinite(n)){n=o[3]%1===0?Math.round(n):Math.round(n*100)/100;z[o[0]]=Math.max(o[4],Math.min(o[5],n))}save();renderQ()});
+  card.querySelectorAll('[data-ki]').forEach(i=>i.onchange=()=>{const g=S.a.gruppe=S.a.gruppe||{},n=Math.round(parseFloat(String(i.value).replace(',','.')));if(isFinite(n))g[i.dataset.ki]=Math.max(0,Math.min(20,n));save();renderQ()});
   const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
   $('back').onclick=()=>{S.step--;save();renderQ()};
   $('next').onclick=next;
@@ -616,7 +623,34 @@ function showRes(){
   $('rsum').textContent=P.summary;
   drawMap();drawPack();drawTime();drawList();drawInfo();window.scrollTo({top:0});
 }
+let mapW=0;
 function drawMap(){
+  const el=$('map'),cw=el.clientWidth;if(!cw)return;mapW=cw;
+  const W=Math.max(260,cw-20),cols=W>=600?2:1,G=24,colW=(W-(cols-1)*G)/cols,LH=18,PH=36,GAP=22,CH=76,top=CH+36;
+  const mx=Math.max(14,Math.floor((colW-60)/7));
+  const wrap=s=>{const o=[];let cur='';String(s).split(' ').forEach(w=>{while(w.length>mx){if(cur){o.push(cur);cur=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if(!cur)cur=w;else if((cur+' '+w).length<=mx)cur+=' '+w;else{o.push(cur);cur=w}});if(cur)o.push(cur);return o};
+  const B=P.br.map(b=>{const it=b.l.filter(Boolean).map(wrap),n=it.reduce((t,x)=>t+x.length,0);return {t:b.t,it,h:PH+(it.length?10+n*LH:0)}});
+  const total=B.reduce((t,b)=>t+b.h+GAP,0),C=[...Array(cols)].map(()=>[]);let ci=0,acc=0;
+  B.forEach(b=>{if(ci<cols-1&&acc>0&&acc+b.h/2>total/cols){ci++;acc=0}C[ci].push(b);acc+=b.h+GAP});
+  let out='',lines='',maxY=top;const cx=W/2;
+  C.forEach((col,c)=>{const x0=c*(colW+G),tx=x0+8;let y=top;const ys=[];
+    col.forEach(b=>{const py=y+PH/2;ys.push(py);const pw=Math.min(colW-24,b.t.length*10+40);
+      lines+=`<line x1="${tx}" y1="${py}" x2="${x0+24}" y2="${py}" stroke="var(--rock)" stroke-width="2.5"/>`;
+      out+=`<rect x="${x0+24}" y="${y}" width="${pw}" height="${PH}" rx="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${x0+24+pw/2}" y="${py+6}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="18" fill="var(--ink)">${esc(b.t)}</text>`;
+      let iy=y+PH+10,last=0;const dx=x0+44;
+      b.it.forEach(ls=>{last=iy+9;out+=`<circle cx="${dx}" cy="${last}" r="3" fill="var(--rock)"/>`;ls.forEach((l,k)=>{out+=`<text x="${dx+10}" y="${iy+k*LH+13}" font-size="13.5" fill="var(--mut)">${esc(l)}</text>`});iy+=ls.length*LH});
+      if(b.it.length)lines+=`<line x1="${dx}" y1="${y+PH}" x2="${dx}" y2="${last}" stroke="var(--line)" stroke-width="1.5"/>`;
+      y+=b.h+GAP});
+    maxY=Math.max(maxY,y-GAP);
+    if(ys.length)lines+=`<path d="M${cx} ${CH} C${cx} ${CH+28} ${tx} ${CH+20} ${tx} ${ys[0]} L${tx} ${ys[ys.length-1]}" fill="none" stroke="var(--rock)" stroke-width="2.5"/>`});
+  const H=maxY+12,bw=Math.min(W,300),ctr=String(P.center);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mindmap der Tour" font-family="Barlow,sans-serif">${lines}
+  <rect x="${cx-bw/2}" y="0" width="${bw}" height="${CH}" rx="18" fill="var(--sign)"/>
+  <text x="${cx}" y="34" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#1d2226">Bergtour</text>
+  <text x="${cx}" y="58" text-anchor="middle" font-size="13" fill="#1d2226">${esc(ctr.length>36?ctr.slice(0,35)+'…':ctr)}</text>${out}</svg>`;
+}
+new ResizeObserver(()=>{const w=$('map').clientWidth;if(P&&w&&w!==mapW)drawMap()}).observe($('map'));
+function drawMapOld(){
   const br=P.br,left=br.slice(0,Math.ceil(br.length/2)),right=br.slice(Math.ceil(br.length/2));
   const LH=19,GAP=26,bh=b=>Math.max(46,b.l.length*LH+10);
   const sideH=s=>s.reduce((t,b)=>t+bh(b)+GAP,-GAP);
@@ -694,7 +728,7 @@ function drawList(){
 function foldLabel(){const ds=[...document.querySelectorAll('#plist details.grp')];$('fold').textContent=ds.some(d=>d.open)?'Alle zuklappen':'Alle aufklappen'}
 function drawInfo(){
   $('pinfo').innerHTML=`<div class="sec"><h3>Infos &amp; Sicherheit</h3><ul class="info">${P.info.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></div>
-  <div class="sec"><h3>Deine Antworten</h3><ul class="info">${vis().map(q=>{const v=S.a[q.id];let t;if(q.type==='counts')t=q.o.filter(o=>(v||{})[o[0]]).map(o=>`${v[o[0]]}× ${o[1]}${o[2]?' ('+o[2]+')':''}`).join(', ');else if(q.type==='multi')t=(v||[]).map(x=>L(q.id,x)).join(', ');else if(q.type==='nums')t=q.o.map(o=>`${o[1]}: ${nf((v||{})[o[0]]||0)} ${o[2]}`).join(', ');else if(q.type==='daynums')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+q.o.map(o=>o[6]?fmtT(d[o[0]]):nf(d[o[0]])+' '+o[2].split(' ')[0]).join(', ')).join(' · ');else if(q.type==='meals')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+mealTxt(d)).join(' · ');else if(q.type==='people')t=people(S.a).map(p=>{const x=(v||{})[p.id]||{};return `${x.name||p.label}: ${x.kg||p.kgDef} kg, ${(FIT.find(f=>f[0]===x.fit)||['',''])[1]}`}).join(' · ');else if(q.type==='date')t=v==='offen'?'Noch offen':new Date(v+'T12:00').toLocaleDateString('de-DE');else t=L(q.id,v);return `<li><b>${esc(q.t)}</b> ${esc(t)}</li>`}).join('')}</ul></div>`;
+  <div class="sec"><h3>Deine Antworten</h3><ul class="info">${vis().map(q=>{const v=S.a[q.id];let t;if(q.type==='counts')t=q.o.filter(o=>(v||{})[o[0]]).map(o=>`${v[o[0]]}× ${o[1]}${o[2]?' ('+o[2]+')':''}`).join(', ');else if(q.type==='multi')t=(v||[]).map(x=>L(q.id,x)).join(', ');else if(q.type==='nums')t=q.o.map(o=>`${o[1]}: ${nf((v||{})[o[0]]||0)} ${o[2]}`).join(', ');else if(q.type==='daynums')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+q.o.map(o=>o[6]?fmtT(d[o[0]]):o[7]==='hm'?fmtHM(d[o[0]])+' Std.':nf(d[o[0]])+' '+o[2].split(' ')[0]).join(', ')).join(' · ');else if(q.type==='meals')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+mealTxt(d)).join(' · ');else if(q.type==='people')t=people(S.a).map(p=>{const x=(v||{})[p.id]||{};return `${x.name||p.label}: ${x.kg||p.kgDef} kg, ${(FIT.find(f=>f[0]===x.fit)||['',''])[1]}`}).join(' · ');else if(q.type==='date')t=v==='offen'?'Noch offen':new Date(v+'T12:00').toLocaleDateString('de-DE');else t=L(q.id,v);return `<li><b>${esc(q.t)}</b> ${esc(t)}</li>`}).join('')}</ul></div>`;
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));['map','list','zeit','info'].forEach(n=>$('p'+n).hidden=n!==t.dataset.t)});
 $('edit').onclick=()=>{S.done=false;S.step=0;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
