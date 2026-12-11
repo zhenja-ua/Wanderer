@@ -1,6 +1,6 @@
 // Service Worker für Bergwanderer: macht die App offline nutzbar.
 // Bei Änderungen an den Dateien unten die Versionsnummer erhöhen.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'bergwanderer-' + VERSION;
 const APP_SHELL = [
   '/',
