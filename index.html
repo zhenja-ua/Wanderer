@@ -181,6 +181,10 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 .big div:last-child{background:#F28C28;color:#1E1206;border-color:#F28C28}.big div:last-child span{color:#1E1206}
 .big b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}
 .big span{color:var(--mut);font-size:14px}
+.sun{display:flex;align-items:center;gap:18px;margin-top:14px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-variant-numeric:tabular-nums}
+.sun svg{width:26px;height:26px;flex:none}.sun .sun-c{width:28px;height:28px}
+.sun-t{display:flex;align-items:center;gap:6px}.sun-t b{font-size:20px;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .key{display:flex;gap:14px;font-size:14px;color:var(--mut);flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .sch{list-style:none;padding:0;margin:6px 0}.sch li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
 .sch li:first-child{border-top:0}.sch .t{font-weight:600;font-variant-numeric:tabular-nums}.sch .d{color:var(--mut);white-space:nowrap}
@@ -276,6 +280,14 @@ const dayArr=(v,n,def)=>{let x=Array.isArray(v)?v.slice():v&&typeof v==='object'
 const zDays=a=>dayArr(a.zeit,nDays(a),()=>zDef(a.dauer));
 const pDays=a=>{const z=zDays(a);return dayArr(a.pause,z.length,i=>pDef(z[i].h))};
 const nf=n=>String(Math.round(n*10)/10).replace('.',',');
+// Sonnenauf- und -untergang (NOAA-Näherung) für Süddeutschland, Ortszeit Deutschland
+function sunTimes(ds,lat=48.4,lon=9.9){
+  const [y,m,d]=ds.split('-').map(Number),n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5),R=Math.PI/180;
+  const g=2*Math.PI/365*(n-1),eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*R)/(Math.cos(lat*R)*Math.cos(dec))-Math.tan(lat*R)*Math.tan(dec))/R;
+  const loc=min=>{const t=new Date(Date.UTC(y,m-1,d)+min*6e4),p=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(t);return +p.find(x=>x.type==='hour').value+ +p.find(x=>x.type==='minute').value/60};
+  return {rise:loc(720-4*(lon+ha)-eq),set:loc(720-4*(lon-ha)-eq)}}
 const answered=q=>{const v=S.a[q.id];if(q.type==='people')return people(S.a).every(p=>v&&v[p.id]&&v[p.id].fit);if(q.type==='nums')return q.o.every(o=>v&&v[o[0]]!=null);if(q.type==='daynums')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>q.o.every(o=>d[o[0]]!=null));if(q.type==='meals')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>Array.isArray(d)&&d.length);if(q.type==='counts')return Object.values(v||{}).reduce((s,n)=>s+n,0)>0;if(q.type==='multi')return v&&v.length>0;return !!v};
 
 const UNIT={h:'Std.',km:'km',kd:'Min.',ld:'Min.',m:'m',start:'Uhr'};
@@ -593,8 +605,7 @@ function build(a){
   {const over=rows.filter(x=>x.est>x.max).length;if(over){fac*=1.05;why.push('Rucksäcke etwas zu schwer (+5 %)')}}
   const sched=(start,walk,kn,kd,ln,ld)=>{const ps=[];for(let i=0;i<kn;i++)ps.push(['Kurze Pause',kd]);for(let i=0;i<ln;i++){const at=Math.round((ps.length+1)*(i+1)/(ln+1));ps.splice(Math.min(ps.length,at),0,['Lange Pause',ld])}
     const seg=Math.round(walk/(ps.length+1)/5)*5,out=[];let t=start;ps.forEach(pp=>{out.push(['Gehen',seg,t]);t+=seg/60;out.push([pp[0],pp[1],t]);t+=pp[1]/60});const last=Math.max(0,walk-seg*ps.length);out.push(['Gehen',last,t]);t+=last/60;return {out,end:t}};
-  const SUN=[16.75,17.5,18.25,20,20.75,21.25,21.25,20.6,19.75,18.75,17,16.5];
-  const sun=month?SUN[month-1]:null;
+  const ST=month?sunTimes(a.datum):null,sun=ST&&ST.set,rise=ST&&ST.rise;
   const days=ZD.map((z,i)=>{const P=PDs[i],planP=P.kn*P.kd+P.ln*P.ld,planW=z.h*60,realW=planW*fac;
     const recP=Math.round((z.h*10*(kids||g.k0?1.5:1)+(z.h>=4?30:0))/5)*5,realP=Math.max(planP,recP);
     const extra=Math.max(0,Math.round((realP-planP)/Math.max(5,P.kd||10)));
@@ -602,7 +613,7 @@ function build(a){
     const planT=planW+planP,realT=realW+realP;
     return {h:z.h,km:z.km,start:P.start,planW,planP,planT,realW,realP,realT,recP,dev:realT-planT,sPlan,sReal,buffer:Math.max(30,Math.round(realT*0.15/15)*15)}});
   days.forEach((d,i)=>{if(d.recP>d.planP)why.push(`${days.length>1?'Tag '+(i+1)+': e':'E'}mpfohlen sind ca. ${fmtD(d.recP)} Pausen statt ${fmtD(d.planP)}`)});
-  const time={days,why,sun};
+  const time={days,why,sun,rise};
   const PZ=PDs[0],sReal=days[0].sReal,realT=days[0].realT;
   rows.forEach(x=>x.est=r5(x.est));
   const over=rows.some(x=>x.est>x.max);
@@ -712,7 +723,10 @@ function drawTime(){
   if(many)h+=`<div class="big"><div><span>Geplant gesamt</span><b>${fmtD(tot[0])}</b></div><div><span>Realistisch gesamt</span><b>${fmtD(tot[1])}</b></div><div><span>Abweichung</span><b>${(()=>{const dv=Math.round((tot[1]-tot[0])/5)*5;return dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'})()}</b></div></div>`;
   h+=`<div class="key"><span><i style="background:#5FA582"></i>Gehen</span><span><i style="background:#F28C28"></i>Pause</span></div>`;
   h+=T.why.length?`<p class="sub" style="margin-top:10px"><b>Warum die Abweichung?</b></p><ul class="info">${T.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<p class="sub">Keine Besonderheiten – dein Plan passt zur Gruppe.</p>';
-  h+=T.sun?`<p class="warn">Sonnenuntergang grob gegen ${fmtT(T.sun)} Uhr (Süddeutschland, Richtwert).</p>`:'';
+  h+=T.sun?`<div class="sun"><svg class="sun-c" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="#FFB266"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="#FFB266" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="sun-t" title="Sonnenaufgang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a7 7 0 0 1 14 0" fill="#F28C28"/><path d="M2.5 17h19M5 20.5h14" stroke="#C5D6CC" stroke-width="1.6" stroke-linecap="round"/><path d="M12 9.5V2.8M9 5.6l3-3 3 3" fill="none" stroke="#FFB266" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${fmtT(T.rise)}</b><span class="vh">Sonnenaufgang</span></span>
+    <span class="sun-t" title="Sonnenuntergang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a7 7 0 0 1 14 0" fill="#C9601A"/><path d="M2.5 17h19M5 20.5h14" stroke="#C5D6CC" stroke-width="1.6" stroke-linecap="round"/><path d="M12 2.8v6.7M9 6.5l3 3 3-3" fill="none" stroke="#FFB266" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${fmtT(T.sun)}</b><span class="vh">Sonnenuntergang</span></span></div>
+    <p class="hint" style="margin-top:4px">Sonnenauf- und -untergang am Tourtag, berechnet für Süddeutschland.</p>`:'';
   h+='</div>';
   T.days.forEach((d,i)=>{const dv=Math.round(d.dev/5)*5;
     h+=`<div class="sec"><h3>${many?'Tag '+(i+1):'Dein Tag'}<span>${nf(d.h)} Std. · ${nf(d.km)} km</span></h3>
