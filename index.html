@@ -784,6 +784,7 @@ $('copy').onclick=async()=>{
 {const a=S.a||{},has=S.done||S.step>0||Object.keys(a).some(k=>k!=='gruppe');if(has){$('resume').hidden=false;$('resumetx').textContent=S.done?'Das ist deine letzte Tour. Du kannst sie weiter nutzen oder einen neuen Plan starten.':'Du hast eine Tour angefangen. Du kannst weitermachen oder einen neuen Plan starten.'}}
 if(S.done)showRes();else renderQ();
 }
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
