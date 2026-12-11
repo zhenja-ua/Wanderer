@@ -82,7 +82,9 @@ main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) calc(120px + env(safe
 .cnt:last-child{border-bottom:0}
 .cnt>div:first-child{flex:1 1 120px;overflow-wrap:anywhere}.cnt small{display:block;color:var(--mut);font-size:14px}
 .step{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
-.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:transparent;font-size:22px;line-height:1}
+.step button{position:relative;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:transparent;font-size:0;line-height:0;color:var(--ink)}
+.step button::before,.step button[data-d="1"]::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.step button[data-d="1"]::after{width:2px;height:16px}
 .step output{width:30px;text-align:center;font-weight:600;font-size:18px}
 input{font:inherit;font-size:16px;max-width:100%}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%!important;max-width:320px;text-align:left;line-height:1.4}
