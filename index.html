@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bergwanderer</title>
+<meta name="description" content="Planer für Bergwanderungen: Fragen beantworten, danach Mindmap der Tour, Packliste mit Rucksackgewicht, Zeitplan und Sicherheitsinfos.">
+<meta name="theme-color" content="#f2c230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bergwanderer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, wie ein guter Bergführer
+   IDEA: gelber Wanderwegweiser + Tourenbuch
+   PICTURE: Bergsilhouette mit Wegmarkierung als Fortschritt; am Ende Mindmap
+   COLOUR and TYPE: Wegweiser-Gelb, Felsgrau, Himmelblau; Barlow Condensed + Barlow
+   LAYOUT: eine ruhige Spalte, Frage für Frage, Ergebnis mit Tabs */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#14181c);--card:light-dark(#fff,#1e242a);--ink:light-dark(#1d2226,#eef0ec);--mut:light-dark(#5d666c,#a3acb2);--line:light-dark(#d9d6cc,#343c43);--sign:#f2c230;--signink:#1d2226;--sky:light-dark(#2f6f9f,#7db7e0);--rock:light-dark(#8a9399,#5f6a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sign);color:var(--signink);position:relative;overflow:hidden}
+.top .in{max-width:860px;margin:0 auto;padding:22px max(5vw,16px) 74px;position:relative;z-index:1}
+.top h1{font-size:clamp(32px,6vw,48px)}
+.top p{margin:6px 0 0;max-width:52ch;font-weight:500}
+.top svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:90px}
+</style>
+<header class="top">
+  <div class="in">
+    <h1>Bergwanderer</h1>
+    <p>Beantworte ein paar Fragen. Am Ende bekommst du eine Mindmap deiner Tour und eine Packliste zum Abhaken.</p>
+  </div>
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 L0 60 L120 30 L210 55 L330 8 L440 50 L520 34 L640 70 L760 20 L860 52 L980 26 L1100 58 L1200 40 L1200 90Z" fill="var(--rock)" opacity=".55"/>
+    <path d="M0 90 L0 72 L160 50 L300 74 L420 44 L560 78 L700 52 L840 80 L1000 56 L1200 76 L1200 90Z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 60px}
+.trail{display:flex;align-items:center;gap:10px;margin:4px 0 18px;color:var(--mut);font-size:14px}
+.trail .bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.trail .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--sign));transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,30px)}
+.card h2{font-size:clamp(28px,5vw,36px)}
+.help{color:var(--mut);margin:6px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.opt{text-align:left;min-height:56px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;display:flex;flex-direction:column;gap:2px}
+.opt b{font-weight:600}.opt small{color:var(--mut);font-size:14px;line-height:1.3}
+.opt[aria-pressed=true]{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 12%,transparent)}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cnt:last-child{border-bottom:0}
+.cnt>div:first-child{flex:1 1 120px;overflow-wrap:anywhere}.cnt small{display:block;color:var(--mut);font-size:14px}
+.step{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-size:22px;line-height:1}
+.step output{width:30px;text-align:center;font-weight:600;font-size:18px}
+input{font:inherit;font-size:16px;max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%!important;max-width:320px;text-align:left;line-height:1.4}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0}
+input[type=number]{-webkit-appearance:none;appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.card,.pc,.sec{overflow:hidden}
+input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;min-height:48px;width:100%;max-width:320px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.btn{min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.pc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ph b{font-size:18px}.ph input{max-width:200px;min-height:44px;padding:8px 10px}
+.kgin{width:64px!important;max-width:64px;text-align:center;padding:8px 4px!important;font-weight:600}
+.lbl{margin:8px 0 6px;font-weight:600}
+.fit{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.fit .opt{min-height:48px;padding:8px 10px}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+</style>
+<main>
+  <section id="wiz">
+    <div class="trail"><span id="pos"></span><div class="bar"><i id="prog"></i></div></div>
+    <div class="card" id="qcard"></div>
+  </section>
+
+<style>
+#res{display:none}
+.rhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rhead h2{font-size:clamp(30px,5vw,42px)}
+.rhead p{margin:4px 0 0;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.tab{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:600}
+.tab[aria-selected=true]{background:var(--sign);border-color:var(--sign);color:var(--signink)}
+.mapwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.mapwrap svg{display:block;min-width:760px;width:100%;height:auto}
+.hint{font-size:14px;color:var(--mut);margin:8px 2px 0}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.sec h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sec h3 span{font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap}
+.sec .sub{color:var(--mut);font-size:14px;margin:2px 0 6px}
+.it{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.it:first-of-type{border-top:0}
+.it input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--sky)}
+.it .tx b{font-weight:600}
+.it .tx small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.it.done .tx{opacity:.5;text-decoration:line-through}
+.info li{margin:6px 0}
+.info{padding-left:20px;margin:6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{max-width:none}
+.warn{font-size:14px;color:var(--mut);border-left:4px solid var(--sign);padding:6px 10px;margin-top:8px}
+.kg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.kg:first-of-type{border-top:0}
+.kg .nm b{font-weight:600}.kg .nm small{color:var(--mut);font-size:14px}
+.kg .val{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.kg .val small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.kg .meter{grid-column:1/-1;height:10px;border-radius:10px;background:var(--line);position:relative;overflow:hidden}
+.kg .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--sky)}
+.kg .meter i.hi{background:#d9572b}
+.kg .ok{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.tl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;align-items:center;margin:12px 0}
+.tl .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}
+.tl .bar i{display:block;height:100%}
+.tl .w{background:var(--sky)}.tl .p{background:var(--sign)}
+.tl small{grid-column:2;color:var(--mut);font-size:14px;margin-top:-4px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.big div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.big b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}
+.big span{color:var(--mut);font-size:14px}
+.key{display:flex;gap:14px;font-size:14px;color:var(--mut);flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sch{list-style:none;padding:0;margin:6px 0}.sch li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.sch li:first-child{border-top:0}.sch .t{font-weight:600;font-variant-numeric:tabular-nums}.sch .d{color:var(--mut);white-space:nowrap}
+.sch .pz{font-weight:600}
+.grp>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary h3{flex:1;align-items:center}
+.grp>summary h3 .nm{flex:1 1 auto;display:flex;gap:10px;align-items:center;font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.15;color:var(--ink);white-space:normal;text-wrap:pretty}
+.grp>summary h3>span:not(.nm){flex:none;margin-left:6px}
+.grp>summary h3{justify-content:flex-start;gap:6px}
+.grp .no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sign);color:#1d2226;display:grid;place-items:center;font-size:17px}
+.grp>summary h3::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);margin:0 6px 4px 12px;transition:transform .2s}
+.grp[open]>summary h3::after{transform:rotate(-135deg);margin-bottom:-4px}
+.grp.full .no{background:var(--sky);color:#fff}
+.grp>summary+*{margin-top:6px}
+.wg{margin-left:auto;flex:none;text-align:right;font-size:13px;color:var(--mut);line-height:1.3;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+</style>
+  <section id="res">
+    <div class="rhead">
+      <div><h2>Deine Tour</h2><p id="rsum"></p></div>
+      <div class="tools" style="margin:0">
+        <button class="btn" id="edit">Antworten ändern</button>
+        <button class="btn" id="restart">Neu starten</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="map" aria-selected="true">Mindmap</button>
+      <button class="tab" role="tab" data-t="list" aria-selected="false">Checkliste</button>
+      <button class="tab" role="tab" data-t="zeit" aria-selected="false">Zeitplan</button>
+      <button class="tab" role="tab" data-t="info" aria-selected="false">Infos &amp; Sicherheit</button>
+    </div>
+    <div id="pmap"><div class="mapwrap" id="map"></div><p class="hint">Auf dem Handy seitlich wischen oder zoomen, um alles zu sehen.</p></div>
+    <div id="plist" hidden>
+      <div class="tools"><button class="btn pri" id="copy">Checkliste kopieren</button><button class="btn" id="open">Nur Offene zeigen</button><button class="btn" id="reset">Haken zurücksetzen</button><button class="btn" id="fold">Alle zuklappen</button></div>
+      <div id="pack"></div>
+      <div id="list"></div>
+      <details class="sec grp" id="ownsec" data-sec="own" open><summary><h3><span class="nm"><span class="no" id="ownno"></span>Eigene Punkte</span><span id="owncnt"></span></h3></summary><div id="own"></div>
+        <form class="add" id="addf"><input type="text" id="addi" placeholder="z. B. Gipfelschnaps" aria-label="Eigenen Punkt hinzufügen"><button class="btn pri">Hinzufügen</button></form>
+      </details>
+    </div>
+    <div id="pzeit" hidden></div>
+    <div id="pinfo" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='bergplaner-v1';
+let S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const PT=[['m','Mann',85],['f','Frau',68],['k13','Jugendliche/r',55],['k8','Kind 8–12 J.',32],['k4','Kind 4–7 J.',20]];
+const FIT=[['sport','Sportlich','trainiert regelmäßig'],['mittel','Mittelsportlich','ab und zu Sport'],['normal','Normal','im Alltag aktiv'],['un','Unsportlich','selten Bewegung']];
+const people=a=>{const g=Object.assign({},a.gruppe),o=[];PT.forEach(([k,l,kg])=>{for(let i=0;i<(g[k]||0);i++)o.push({id:k+i,k,label:l+(g[k]>1?' '+(i+1):''),kgDef:kg})});return o};
+const nDays=a=>multiDay(a)?((a.tage&&a.tage.n)||{w2:2,w5:5,w8:9}[a.dauer]||2):1;
+const MEAL=[['einkehr','Einkehr','Hütte, Gasthaus, Alm'],['brotzeit','Brotzeit / Vesper','belegte Brote, Obst, kalt'],['kochen','Selbst kochen','mit Kocher, warm'],['snacks','Snacks unterwegs','Riegel, Nüsse, Trockenobst'],['frueh','Frühstück in der Unterkunft','Hütte oder Pension']];
+const mealShort=d=>(d||[]).map(x=>({einkehr:'Einkehr',brotzeit:'Brotzeit',kochen:'Kochen',snacks:'Snacks',frueh:'Frühstück'})[x]||x).join(', ');
+const mealTxt=d=>(d||[]).map(x=>(MEAL.find(m=>m[0]===x)||['',x])[1]).join(', ');
+const multiDay=a=>['w2','w5','w8'].includes(a.dauer);
+
+const Q=[
+{id:'datum',type:'date',t:'Wann möchtest du wandern?',h:'Das Datum bestimmt Jahreszeit, Tageslicht und Zecken-Saison.'},
+{id:'dauer',type:'single',t:'Wie lange soll die Tour dauern?',o:[['halb','Halbtags','2–4 Stunden'],['tag','Ganztags','5–8 Stunden'],['w2','2–3 Tage','Wochenende mit Übernachtung'],['w5','4–7 Tage','Mehrtägige Tour'],['w8','Mehr als eine Woche','Weitwanderung']]},
+{id:'tage',type:'nums',t:'Wie viele Tage seid ihr unterwegs?',h:'Danach planst du die Verpflegung für jeden Tag einzeln.',show:multiDay,def:a=>({n:{w2:2,w5:5,w8:9}[a.dauer]||2}),o:[['n','Wandertage','Anzahl Tage',1,2,21]]},
+{id:'zeit',type:'daynums',t:'Wie lang ist die Tour?',h:'Eine grobe Schätzung reicht. Bei mehreren Tagen kannst du jeden Tag einzeln planen.',fill:a=>zDays(a),o:[['h','Geschätzte Gehzeit','Stunden',0.5,1,12],['km','Geplante Strecke','Kilometer',1,1,40]]},
+{id:'pause',type:'daynums',t:'Welche Pausen planst du?',h:'Dazu die Startzeit. Daraus berechnet der Planer, wie lange eure Wanderung dauert und wann ihr ankommt – bei mehreren Tagen für jeden Tag.',fill:a=>pDays(a),o:[['start','Startzeit','Uhrzeit',0.25,4,14,'time'],['kn','Kurze Pausen','Anzahl – trinken, durchatmen',1,0,10],['kd','Dauer einer kurzen Pause','Minuten',5,5,30],['ln','Lange Pausen','Anzahl – z. B. Mittag, Gipfel',1,0,4],['ld','Dauer einer langen Pause','Minuten',15,15,120]]},
+{id:'nacht',type:'single',t:'Wo übernachtet ihr?',show:multiDay,o:[['huette','Berghütte','Lager oder Zimmer'],['zelt','Zelt','Campingplatz oder erlaubter Platz'],['pension','Pension / Hotel','Im Tal oder Ort'],['mix','Gemischt','Hütte und Zelt']]},
+{id:'gruppe',type:'counts',t:'Wer kommt mit?',h:'Trag ein, wie viele Personen jeder Gruppe dabei sind – dich selbst eingeschlossen.',o:[['m','Männer',''],['f','Frauen',''],['k13','Jugendliche','13–17 Jahre'],['k8','Kinder','8–12 Jahre'],['k4','Kinder','4–7 Jahre'],['k0','Kleinkinder','0–3 Jahre, in der Trage']]},
+{id:'pers',type:'people',t:'Wie fit ist jede Person?',h:'Gewicht und Fitness bestimmen, wie viel jede Person bequem tragen kann und wie schnell ihr seid. Schätzen reicht – Namen sind freiwillig.'},
+{id:'hund',type:'single',t:'Kommt ein Hund mit?',o:[['nein','Nein',''],['ja','Ja','Packliste für den Hund wird ergänzt']]},
+{id:'gebiet',type:'multi',t:'Wo wandert ihr?',h:'Mehrere Antworten möglich – z. B. Hochgebirge mit einem Stück Klettersteig.',o:[['mittel','Mittelgebirge','bis ca. 1.500 m, z. B. Schwäbische Alb, Schwarzwald'],['vor','Voralpen / Alpen','ca. 1.500–2.500 m'],['hoch','Hochgebirge','über 2.500 m'],['glet','Gletscher','Seil, Steigeisen, Pickel nötig'],['ks','Klettersteig','Helm, Gurt, Klettersteigset nötig']]},
+{id:'ks',type:'nums',t:'Wie lang ist der Klettersteig ungefähr?',h:'Die Länge steht meist in der Tourenbeschreibung oder im Topo. Eine Schätzung reicht.',show:a=>[].concat(a.gebiet||[]).includes('ks'),def:()=>({m:500}),o:[['m','Länge des Klettersteigs','Meter Steig, ungefähr',50,50,3000]]},
+{id:'schw',type:'single',t:'Wie schwierig ist die Tour?',o:[['leicht','Leicht','Breite Wege, wenig Steigung'],['mittel','Mittel','Bergwege, Trittsicherheit nötig'],['schwer','Schwer','Alpin, ausgesetzt, steil']]},
+{id:'wetter',type:'multi',t:'Welches Wetter wird erwartet?',h:'Mehrere Antworten möglich. Unsicher? Wähle alles, was passieren könnte.',o:[['heiss','Sonnig & heiß','über 25 °C'],['mild','Mild','15–25 °C'],['kuehl','Kühl','5–15 °C'],['kalt','Kalt / Frost','unter 5 °C'],['regen','Regen',''],['gew','Gewitter möglich',''],['schnee','Schnee / Eis',''],['wind','Starker Wind','']]},
+{id:'essen',type:'meals',t:'Wie versorgt ihr euch?',h:'Mehrere Varianten pro Tag möglich.'},
+{id:'wasser',type:'single',t:'Gibt es unterwegs Wasser?',o:[['viel','Ja, regelmäßig','Brunnen, Hütten'],['wenig','Wenig','Ein, zwei Stellen'],['kein','Nein','Alles mitnehmen']]},
+{id:'anreise',type:'multi',t:'Wie reist ihr an?',o:[['auto','Auto',''],['oepnv','Bus / Bahn',''],['bahn','Bergbahn','']]},
+{id:'ges',type:'multi',t:'Gibt es gesundheitliche Besonderheiten?',h:'Damit die Reiseapotheke passt. Mehrere Antworten möglich.',o:[['keine','Keine',''],['dauer','Dauermedikamente',''],['allergie','Allergien','z. B. Insektenstiche, Pollen'],['knie','Knie / Gelenke',''],['blasen','Neigt zu Blasen',''],['hoehe','Empfindlich in der Höhe','']]},
+{id:'extra',type:'multi',t:'Was habt ihr noch vor?',h:'Optional – mehrere Antworten möglich.',o:[['keine','Nichts Besonderes',''],['foto','Fotografieren',''],['baden','Baden im Bergsee',''],['fern','Tiere beobachten','Fernglas'],['abend','Abende auf der Hütte','Spiele, Lesen']]}
+];
+const L=(id,v)=>{const q=Q.find(x=>x.id===id);const o=q&&q.o&&q.o.find(x=>x[0]===v);return o?o[1]:''};
+const vis=()=>Q.filter(q=>!q.show||q.show(S.a));
+const zDef=d=>({halb:{h:3,km:8},tag:{h:6,km:14}}[d]||{h:5.5,km:14});
+const fmtT=h=>{h=((h%24)+24)%24;const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fmtD=min=>{min=Math.round(min/5)*5;const h=Math.floor(min/60),m=min%60;return h?`${h} Std.${m?' '+m+' Min.':''}`:`${m} Min.`};
+const pDef=H=>{return {start:8,kn:Math.max(0,Math.round(H/1.5)-(H>=4?1:0)),kd:10,ln:H>=4?1:0,ld:45}};
+const dayArr=(v,n,def)=>{let x=Array.isArray(v)?v.slice():v&&typeof v==='object'?[v]:[];x=x.map(o=>Object.assign({},o));while(x.length<n)x.push(x.length?Object.assign({},x[x.length-1]):def(x.length));return x.slice(0,n)};
+const zDays=a=>dayArr(a.zeit,nDays(a),()=>zDef(a.dauer));
+const pDays=a=>{const z=zDays(a);return dayArr(a.pause,z.length,i=>pDef(z[i].h))};
+const nf=n=>String(Math.round(n*10)/10).replace('.',',');
+const answered=q=>{const v=S.a[q.id];if(q.type==='people')return people(S.a).every(p=>v&&v[p.id]&&v[p.id].fit);if(q.type==='nums')return q.o.every(o=>v&&v[o[0]]!=null);if(q.type==='daynums')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>q.o.every(o=>d[o[0]]!=null));if(q.type==='meals')return Array.isArray(v)&&v.length===nDays(S.a)&&v.every(d=>Array.isArray(d)&&d.length);if(q.type==='counts')return Object.values(v||{}).reduce((s,n)=>s+n,0)>0;if(q.type==='multi')return v&&v.length>0;return !!v};
+
+function renderQ(){
+  const qs=vis();if(S.step>=qs.length)S.step=qs.length-1;
+  const q=qs[S.step];if(q.type==='nums'&&!S.a[q.id]){S.a[q.id]=q.def(S.a);save()}
+  if(q.type==='daynums'){S.a[q.id]=q.fill(S.a);save()}
+  if(q.type==='meals'){let e=S.a.essen;if(!Array.isArray(e))e=e?[[e==='selbst'?'brotzeit':e]]:[];e=e.map(d=>Array.isArray(d)?d:[d]);const n=nDays(S.a);while(e.length<n)e.push(e.length?e[e.length-1].slice():[]);S.a.essen=e.slice(0,n);save()}
+  if(q.type==='people'){const pv=S.a.pers=S.a.pers||{};people(S.a).forEach(p=>{pv[p.id]=Object.assign({kg:p.kgDef},pv[p.id])});save()}
+  if(q.type==='multi'&&typeof S.a[q.id]==='string'){S.a[q.id]=[S.a[q.id]];save()}
+  const v=S.a[q.id];
+  $('pos').textContent=`Frage ${S.step+1} von ${qs.length}`;
+  $('prog').style.width=((S.step+1)/qs.length*100)+'%';
+  let body='';
+  if(q.type==='single'||q.type==='multi'){
+    body='<div class="opts">'+q.o.map(o=>{const on=q.type==='single'?v===o[0]:(v||[]).includes(o[0]);return `<button class="opt" data-v="${o[0]}" aria-pressed="${on}"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</button>`}).join('')+'</div>';
+  }else if(q.type==='date'){
+    body=`<input type="date" id="dt" value="${v&&v!=='offen'?v:''}" aria-label="Datum"><div class="opts" style="margin-top:12px"><button class="opt" data-v="offen" aria-pressed="${v==='offen'}"><b>Noch offen</b><small>Planung ohne festes Datum</small></button></div>`;
+  }else if(q.type==='meals'){
+    const n=v.length;
+    body=v.map((d,i)=>`<div class="pc"><div class="ph"><b>${n>1?'Tag '+(i+1):'Verpflegung'}</b>${n>1&&i===0?`<button class="btn" id="copyday" style="min-height:40px;padding:4px 14px">Für alle Tage übernehmen</button>`:''}</div>
+    <div class="opts fit" style="margin-top:8px">${MEAL.filter(m=>m[0]!=='frueh'||n>1).map(m=>`<button class="opt" data-day="${i}" data-v="${m[0]}" aria-pressed="${d.includes(m[0])}"><b>${m[1]}</b><small>${m[2]}</small></button>`).join('')}</div></div>`).join('');
+  }else if(q.type==='people'){
+    body=people(S.a).map(p=>{const x=v[p.id];return `<div class="pc"><div class="ph"><b>${p.label}</b><input type="text" style="flex:1 1 140px" data-name="${p.id}" value="${esc(x.name||'')}" placeholder="Name (optional)" aria-label="Name ${p.label}"></div>
+    <div class="cnt"><div><b>Körpergewicht</b><small>in kg, ungefähr</small></div><div class="step"><button data-kg="${p.id}" data-d="-1" aria-label="weniger">−</button><input type="number" inputmode="numeric" class="kgin" data-kgin="${p.id}" value="${x.kg}" min="10" max="200" aria-label="Körpergewicht ${p.label}"><button data-kg="${p.id}" data-d="1" aria-label="mehr">+</button></div></div>
+    <p class="lbl">Wie sportlich?</p><div class="opts fit">${FIT.map(f=>`<button class="opt" data-fit="${p.id}" data-v="${f[0]}" aria-pressed="${x.fit===f[0]}"><b>${f[1]}</b><small>${f[2]}</small></button>`).join('')}</div></div>`}).join('');
+  }else if(q.type==='daynums'){
+    const n=v.length,z=zDays(S.a);
+    body=v.map((d,i)=>`<div class="pc"><div class="ph"><b>${n>1?'Tag '+(i+1):'Pro Tag'}</b>${n>1&&i===0?`<button class="btn" id="copyday" style="min-height:40px;padding:4px 14px">Für alle Tage übernehmen</button>`:''}</div>
+    ${q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-dn="${i}" data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output style="width:${o[6]?60:48}px">${o[6]?fmtT(d[o[0]]):nf(d[o[0]])}</output><button data-dn="${i}" data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('')}
+    <p class="note" style="margin-top:6px">${q.id==='zeit'?`Ca. ${nf(d.km/d.h)} km/h – im Gebirge sind 3–4 km/h normal, mit vielen Höhenmetern oder Kindern eher 2–3 km/h.`:(()=>{const H=z[i].h,pm=d.kn*d.kd+d.ln*d.ld;return `${fmtD(H*60)} gehen + ${fmtD(pm)} Pausen = <b>${fmtD(H*60+pm)}</b>, Ankunft ca. <b>${fmtT(d.start+H+pm/60)} Uhr</b>.`})()}</p></div>`).join('')+(q.id==='pause'?'<p class="note">Wie realistisch das ist, siehst du im Ergebnis unter „Zeitplan“.</p>':'');
+  }else if(q.type==='nums'){
+    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b><small>${o[2]}</small></div><div class="step"><button data-n="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output style="width:${o[6]?60:48}px">${o[6]?fmtT(v[o[0]]):nf(v[o[0]])}</output><button data-n="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
+    if(q.id==='pause'){const H=(S.a.zeit||zDef(S.a.dauer)).h,pm=v.kn*v.kd+v.ln*v.ld;body+=`<p class="note">Geplant: ${fmtD(H*60)} gehen + ${fmtD(pm)} Pausen = <b>${fmtD(H*60+pm)}</b>, Ankunft ca. <b>${fmtT(v.start+H+pm/60)} Uhr</b>. Wie realistisch das ist, siehst du im Ergebnis unter „Zeitplan“.</p>`}
+    const sp=v.km/v.h;
+    if(q.id==='ks'){const t=v.m/400*60;body+=`<p class="note">Faustregel: ca. 300–500 m Steig pro Stunde, also etwa <b>${fmtD(v.m/500*60)} bis ${fmtD(v.m/300*60)}</b> im Steig – plus Zu- und Abstieg. Diese Zeit gehört in deine geplante Gehzeit.</p>`}
+    if(q.id==='zeit')body+=`<p class="note">Das sind ca. ${nf(sp)} km/h. Im Gebirge sind 3–4 km/h normal, mit vielen Höhenmetern oder Kindern eher 2–3 km/h.</p>`;
+  }else{
+    body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div><div class="step"><button data-k="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><output>${(v||{})[o[0]]||0}</output><button data-k="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
+  }
+  $('qcard').innerHTML=`<h2>${q.t}</h2><p class="help">${q.h||(q.type==='multi'?'Mehrere Antworten möglich.':'Wähle eine Antwort.')}</p>${body}
+  <div class="nav"><button class="btn" id="back" ${S.step===0?'disabled':''}>Zurück</button><button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></div>`;
+  const card=$('qcard');
+  card.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=S.a.essen[+b.dataset.day],x=b.dataset.v,i=d.indexOf(x);if(i<0)d.push(x);else d.splice(i,1);save();renderQ()});
+  const cd=$('copyday');if(cd)cd.onclick=()=>{const v=S.a[q.id];S.a[q.id]=v.map(()=>JSON.parse(JSON.stringify(v[0])));save();renderQ()};
+  card.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{S.a.pers[b.dataset.fit].fit=b.dataset.v;save();renderQ()});
+  card.querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{const x=S.a.pers[b.dataset.kg];x.kg=Math.max(10,Math.min(200,x.kg+ +b.dataset.d));save();renderQ()});
+  card.querySelectorAll('[data-kgin]').forEach(i=>i.onchange=()=>{const n=Math.round(+i.value);if(n>=10&&n<=200)S.a.pers[i.dataset.kgin].kg=n;save();renderQ()});
+  card.querySelectorAll('[data-name]').forEach(i=>i.oninput=()=>{S.a.pers[i.dataset.name].name=i.value.trim().slice(0,30);save()});
+  card.querySelectorAll('.opt:not([data-fit]):not([data-day])').forEach(b=>b.onclick=()=>{
+    const x=b.dataset.v;
+    if(q.type==='multi'){let arr=(S.a[q.id]||[]).slice();if(x==='keine')arr=arr.includes('keine')?[]:['keine'];else{arr=arr.filter(y=>y!=='keine');arr=arr.includes(x)?arr.filter(y=>y!==x):arr.concat(x)}S.a[q.id]=arr;save();renderQ()}
+    else{S.a[q.id]=x;save();renderQ()}
+  });
+  card.querySelectorAll('.step button[data-k]').forEach(b=>b.onclick=()=>{const g=S.a.gruppe=S.a.gruppe||{};g[b.dataset.k]=Math.max(0,Math.min(20,(g[b.dataset.k]||0)+ +b.dataset.d));save();renderQ()});
+  card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const o=q.o.find(x=>x[0]===b.dataset.n),z=b.dataset.dn!=null?S.a[q.id][+b.dataset.dn]:S.a[q.id];z[o[0]]=Math.max(o[4],Math.min(o[5],Math.round((z[o[0]]+o[3]*b.dataset.d)*100)/100));save();renderQ()});
+  const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
+  $('back').onclick=()=>{S.step--;save();renderQ()};
+  $('next').onclick=next;
+}
+function next(){const qs=vis();if(!answered(qs[S.step]))return;if(S.step<qs.length-1){S.step++;save();renderQ();window.scrollTo({top:0})}else{S.done=true;save();showRes()}}
+
+// ---------- Planer-Logik ----------
+function build(a){
+  const g=Object.assign({m:0,f:0,k0:0,k4:0,k8:0,k13:0},a.gruppe);
+  const W=new Set(a.wetter||[]),G=new Set(a.ges||[]),X=new Set(a.extra||[]),A=new Set(a.anreise||[]);
+  const multi=multiDay(a),D=nDays(a),nights=multi?D-1:0;
+  let ES=Array.isArray(a.essen)?a.essen.map(d=>Array.isArray(d)?d:[d]):[[a.essen==='selbst'?'brotzeit':a.essen||'brotzeit']];
+  const E=new Set(ES.flat()),dCount=k=>ES.filter(d=>d.includes(k)).length||(E.has(k)?1:0);
+  const durTxt=multi?`${D} Tage`:L('dauer',a.dauer);
+  const ZD=zDays(a),PDs=pDays(a),H=Math.max(...ZD.map(z=>z.h)),KM=Math.max(...ZD.map(z=>z.km)),sumH=ZD.reduce((t,z)=>t+z.h,0),sumKM=ZD.reduce((t,z)=>t+z.km,0);
+  const GB=new Set([].concat(a.gebiet||[])),gbTxt=['mittel','vor','hoch','glet','ks'].filter(x=>GB.has(x)).map(x=>L('gebiet',x)).join(', ');
+  const hoch=GB.has('hoch')||GB.has('glet')||GB.has('ks'),ksM=GB.has('ks')?((a.ks&&a.ks.m)||500):0;
+  const cold=W.has('kalt')||W.has('schnee'),cool=cold||W.has('kuehl')||hoch,warm=W.has('heiss')||W.has('mild'),rain=W.has('regen')||W.has('gew');
+  const adults=g.m+g.f+g.k13,kids=g.k4+g.k8,walkers=adults+kids,total=walkers+g.k0;
+  let month=null,season='';
+  if(a.datum&&a.datum!=='offen'){const [y,mo,d]=a.datum.split('-').map(Number);month=mo;season=[0,'Winter','Winter','Frühling','Frühling','Frühling','Sommer','Sommer','Sommer','Herbst','Herbst','Herbst','Winter'][mo]}
+  const tick=month===null||(month>=3&&month<=10);
+  const dateTxt=a.datum&&a.datum!=='offen'?new Date(a.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Datum noch offen';
+  const night=a.nacht==='zelt'||a.nacht==='mix'?'zelt':a.nacht;
+  const secs=[],add=(t,sub,items)=>{items=items.filter(Boolean);if(items.length)secs.push({t,sub,items})};
+  const I=(t,n)=>({t,n});
+  const per=(n,u)=>`${n} ${u}`;
+  const shoes=GB.has('glet')?I('Steigeisenfeste Bergstiefel','Kategorie C'):GB.has('ks')?I('Feste Bergschuhe mit griffiger Sohle','Kategorie B, gute Kletterreibung'):(a.schw==='schwer'||GB.has('hoch'))?I('Feste Bergstiefel','Kategorie B, gut eingelaufen'):a.schw==='mittel'?I('Knöchelhohe Wanderschuhe','Profilsohle, eingelaufen'):I('Trekking- oder Wanderschuhe','Profilsohle');
+
+  const base=kid=>[
+    shoes,
+    I('Wandersocken',multi?per(Math.min(D,4)+1,'Paar')+(D>4?' – unterwegs waschen':''):'2 Paar (1 Ersatz)'),
+    I('Funktionsunterwäsche',multi?per(Math.min(D,4),'Garnituren'):'1 + 1 Ersatz im Rucksack'),
+    cold&&I('Lange Thermo-Unterwäsche','als unterste Schicht'),
+    I('Funktions-T-Shirt',multi?per(Math.min(D,3)+1,'Stück'):'1 + 1 Ersatz'),
+    I(warm&&!cold?'Zip-Off-Wanderhose':'Lange Wanderhose',cold?'winddicht, z. B. Softshell':''),
+    W.has('heiss')&&I('Kurze Hose',''),
+    (cool||multi||!W.size||[...GB].some(x=>x!=='mittel'))&&I('Fleecejacke / Midlayer','wärmt bei Pausen und oben am Gipfel'),
+    (cold||hoch||(W.has('kuehl')&&multi))&&I('Isolationsjacke','Daune oder Kunstfaser'),
+    I('Regenjacke','immer dabei – das Bergwetter wechselt schnell'),
+    (rain||multi||hoch||kid)&&I(kid?'Regenhose / Matschhose':'Regenhose',''),
+    W.has('wind')&&!cold&&I('Wind- oder Softshelljacke',''),
+    (cool||W.has('wind'))&&I('Mütze und Handschuhe',''),
+    I(kid?'Sonnenhut mit Nackenschutz':'Sonnenkappe oder Hut',''),
+    I('Sonnenbrille',GB.has('glet')||W.has('schnee')?'Kategorie 4 (Schnee, Gletscher)':'Kategorie 3'),
+    I('Halstuch / Buff',''),
+    W.has('schnee')&&I('Gamaschen',''),
+    multi&&I('Leichte Schuhe für abends',night==='huette'?'Hüttenschuhe oft vorhanden':''),
+    multi&&I('Schlafkleidung',night==='zelt'&&cool?'warm, Mütze für die Nacht':''),
+    X.has('baden')&&I('Badesachen + leichtes Handtuch','')
+  ];
+  add(g.k13?'Kleidung Erwachsene & Jugendliche':'Kleidung Erwachsene',`je Person · ${adults} ${adults===1?'Person':'Personen'}`,adults?base(false):[]);
+  if(g.f)add('Zusätzlich für Frauen',`je Frau · ${g.f}`,[I('Sport-BH',multi?'2 Stück':''),I('Periodenprodukte','als Reserve, auch wenn nicht fällig'),I('Kleiner Hygienebeutel','zum Mitnehmen von Abfall')]);
+  if(kids)add('Kleidung Kinder',`je Kind · ${kids} ${kids===1?'Kind':'Kinder'}`,base(true).concat([I('Komplette Ersatzkleidung','Hose, Shirt, Socken – Kinder werden nass und dreckig')]));
+  if(g.k0)add('Kleinkind in der Trage',`${g.k0} ${g.k0===1?'Kleinkind':'Kleinkinder'}`,[I('Kindertrage / Kraxe','vorher Probe tragen'),I('Eine Schicht wärmer anziehen','in der Trage bewegt sich das Kind nicht'),I('Sonnenhut und Sonnenschutz für die Trage',''),cool&&I('Warmer Fußsack oder Decke',''),I('Windeln',`ca. ${6*D} Stück`),I('Feuchttücher und Wickelunterlage',''),I('Trinkflasche / Milch und Snacks',''),I('Ersatzkleidung komplett','2 Garnituren'),I('Lieblingsspielzeug','')]);
+
+  const packSize=night==='zelt'?'50–65 l':multi?'30–40 l':'20–30 l';
+  add('Ausrüstung',`für ${total} ${total===1?'Person':'Personen'}`,[
+    I('Rucksack',`${packSize} + Regenhülle`+(kids?' · Kinderrucksack mit Getränk und Snack':'')),
+    I('Wanderstöcke',G.has('knie')||a.schw==='schwer'||hoch?'dringend empfohlen – entlasten die Knie':'empfohlen, v. a. bergab'),
+    I('Stirnlampe + Ersatzbatterien','auch auf Tagestouren'),
+    I('Handy, Ladekabel, Powerbank','Akku voll laden'),
+    I('Karte offline / GPX-Track','App vorab herunterladen'),
+    a.schw!=='leicht'&&I('Papierkarte','falls Handy ausfällt'),
+    I('Taschenmesser',''),
+    I('Müllbeutel','alles wieder mitnehmen'),
+    I('Sitzkissen','optional'),
+    W.has('schnee')&&I('Grödel / Spikes',''),
+    GB.has('glet')&&I('Steigeisen, Pickel, Seil','für Gletscher – nur mit Erfahrung oder Bergführer'),
+    GB.has('glet')&&I('Klettergurt + Spaltenbergungs-Material','Karabiner, Prusik, Eisschraube'),
+    GB.has('glet')&&I('Gletscherbrille / Sonnenbrille Kat. 4',''),
+    GB.has('ks')&&I('Klettersteigset (EN 958)','je Person – Bremse und Karabiner vorher prüfen'),
+    GB.has('ks')&&I('Klettergurt','je Person, Kinder mit Kombigurt'),
+    GB.has('ks')&&I('Steinschlaghelm','je Person – auch beim Zustieg tragen'),
+    GB.has('ks')&&I('Klettersteighandschuhe','schützen vor Drahtseil-Blasen'),
+    GB.has('ks')&&kids&&I('Kurzes Seil zum Nachsichern','für Kinder empfohlen'),
+    X.has('foto')&&I('Kamera + Ersatzakku',''),
+    X.has('fern')&&I('Fernglas','')
+  ]);
+  if(multi){
+    if(night==='huette'||a.nacht==='mix')add('Übernachtung Hütte','',[I('Hüttenschlafsack','auf Alpenvereinshütten Pflicht'),I('Ohrstöpsel','im Lager'),I('Reservierung','ausgedruckt oder als Screenshot'),I('Bargeld','viele Hütten ohne Kartenzahlung'),I('Alpenvereinsausweis','falls vorhanden – Rabatt'),X.has('abend')&&I('Kartenspiel / Buch','')]);
+    if(night==='zelt')add('Übernachtung Zelt','',[I('Zelt mit Heringen und Reparaturset',''),I('Schlafsack',cold?'Komfort bis −5 °C oder wärmer':cool?'Komfort ca. 0–5 °C':'Komfort ca. 5–10 °C'),I('Isomatte',cool?'gut isoliert (hoher R-Wert)':''),I('Kopfkissen / Packsack mit Kleidung',''),I('Zeltlampe',''),X.has('abend')&&I('Kartenspiel / Buch','')]);
+    if(night==='pension')add('Übernachtung Pension','',[I('Buchungsbestätigung',''),I('Leichte Kleidung für abends',''),I('Ladegerät','')]);
+    add('Hygiene','',[I('Zahnbürste, Zahnpasta (Reisegröße)',''),I('Mikrofaser-Handtuch',''),I('Toilettenpapier + kleiner Beutel',''),I('Handdesinfektion',''),I('Kleine Seife','biologisch abbaubar'),night==='zelt'&&I('Schaufel für Notdurft','')]);
+  }
+
+  // Wasser
+  let wa=0.5*H,wk=0.3*H;if(W.has('heiss')){wa*=1.4;wk*=1.4}
+  const r=x=>Math.max(1,Math.round(x*2)/2);
+  const carry=a.wasser==='viel'?'Startmenge, unterwegs auffüllen':'pro Tag mitnehmen';
+  const wTot=r(wa)*adults+r(wk)*kids;
+  add('Verpflegung','',[
+    I('Wasser',`Erwachsene ca. ${String(r(a.wasser==='viel'?Math.min(wa,1.5):wa)).replace('.',',')} l, Kinder ca. ${String(r(a.wasser==='viel'?Math.min(wk,1):wk)).replace('.',',')} l – ${carry}`),
+    I('Trinkflaschen / Trinkblase',''),
+    W.has('heiss')&&I('Elektrolytpulver','bei Hitze'),
+    W.has('kalt')||W.has('schnee')?I('Thermoskanne mit Tee',''):null,
+    I('Snacks','Nüsse, Riegel, Trockenobst, Traubenzucker'),
+    E.has('brotzeit')&&I('Brotzeit / Vesper',multi?`für ${dCount('brotzeit')} ${dCount('brotzeit')===1?'Tag':'Tage'} – Brot, Käse, Wurst, Gemüse, Obst`:'belegte Brote, Obst, Gemüse'),
+    E.has('brotzeit')&&I('Brotzeitdose / Beutel',''),
+    E.has('einkehr')&&I('Bargeld für die Einkehr',`${dCount('einkehr')} ${dCount('einkehr')===1?'Tag':'Tage'} – Öffnungszeiten vorher prüfen`),
+    E.has('einkehr')&&!E.has('brotzeit')&&I('Kleiner Notproviant','falls die Hütte geschlossen ist'),
+    E.has('kochen')&&I('Kocher + Gaskartusche, Feuerzeug',''),
+    E.has('kochen')&&I('Topf, Becher, Löffel, Spülschwamm',''),
+    E.has('kochen')&&I('Trockennahrung / Fertiggerichte',`${dCount('kochen')} ${dCount('kochen')===1?'Mahlzeit':'Mahlzeiten'} pro Person`),
+    E.has('kochen')&&multi&&I('Müsli oder Porridge fürs Frühstück',''),
+    E.has('frueh')&&I('Frühstück vorbestellen','bei Hütte oder Pension'),
+    multi&&a.wasser!=='viel'&&I('Wasserfilter oder Entkeimungstabletten','')
+  ]);
+
+  const kidsAny=kids||g.k0,np=total;
+  add('Apotheke: Wunden & Verletzungen','Für Schürfwunden, Schnitte, Prellungen und Umknicken',[
+    I('Pflaster-Set','verschiedene Größen, auch wasserfeste'),
+    I('Wunddesinfektion','z. B. Octenidin-Spray – auf die Wunde sprühen, brennt nicht'),
+    I('Sterile Kompressen','größere Wunden damit abdecken, nicht mit Watte'),
+    I('Mullbinden + elastische Binde','elastische Binde stützt nach dem Umknicken'),
+    I('Rollenpflaster / Tape','hält Kompressen fest, Druckstellen abkleben'),
+    I('Dreiecktuch','verletzten Arm ruhigstellen'),
+    I('Wund- und Heilsalbe','z. B. Dexpanthenol – auf saubere Schürfwunden'),
+    I('Sofort-Kühlpack',`${multi||np>3?'2 Stück':'1 Stück'} – bei Prellung oder Umknicken: kühlen, hochlegen, schonen`),
+    I('Schmerzgel für Muskeln und Gelenke','z. B. Diclofenac-Gel – bei Zerrung und Prellung'),
+    I('Schere, Pinzette, Einmalhandschuhe','Pinzette auch für Splitter'),
+    I('Rettungsdecke',np>2?'2 Stück – gegen Auskühlen, Verletzte darin einwickeln':'gegen Auskühlen, Verletzte darin einwickeln')
+  ]);
+  add('Apotheke: Füße & Blasen','Blasen sind das häufigste Problem beim Wandern',[
+    I('Blasenpflaster',`ca. ${Math.max(2,Math.ceil(np*(multi?3:1.5)))} Stück${G.has('blasen')?' – eher mehr':''} – schon bei ersten Druckstellen aufkleben, nicht erst bei der Blase`),
+    I('Tape für die Füße','gefährdete Stellen vorher abkleben'),
+    I('Hirschtalg oder Fußcreme','morgens auftragen, verringert Reibung'),
+    multi&&I('Kleine Nagelschere / Feile','')
+  ]);
+  add('Apotheke: Schmerzen & Fieber','Dosierung immer laut Beipackzettel – im Zweifel in der Apotheke fragen',[
+    I('Ibuprofen','gegen Schmerzen, Entzündung und Fieber – nach dem Essen nehmen'),
+    I('Paracetamol','gegen Schmerzen und Fieber – Alternative, wenn Ibuprofen nicht vertragen wird'),
+    (multi||kidsAny)&&I('Fieberthermometer','')
+  ]);
+  add('Apotheke: Magen & Darm','',[
+    I('Elektrolytpulver','bei Durchfall, Erbrechen oder starkem Schwitzen – gleicht Wasser und Salz aus'),
+    multi&&I('Mittel gegen Durchfall','z. B. Loperamid – nur für Erwachsene; nicht bei Fieber oder Blut im Stuhl'),
+    (multi||(A.has('auto')||A.has('oepnv'))&&kidsAny)&&I('Mittel gegen Reiseübelkeit','z. B. Dimenhydrinat – hilft bei kurvigen Bergstraßen, macht müde'),
+    multi&&I('Kohletabletten oder Mittel gegen Sodbrennen','optional')
+  ]);
+  add('Apotheke: Haut, Sonne & Insekten','In der Höhe ist die Sonne deutlich stärker',[
+    I('Sonnencreme LSF 50','morgens auftragen und alle 2 Stunden nachcremen'),
+    I('Lippenpflege mit LSF',''),
+    (warm||hoch||W.has('schnee')||!W.size)&&I('After-Sun- oder Kühlgel','bei Sonnenbrand'),
+    I('Allergietabletten','z. B. Cetirizin – bei Heuschnupfen, Juckreiz oder Quaddeln'),
+    I('Gel gegen Insektenstiche','z. B. Dimetinden-Gel – kühlt und lindert Juckreiz'),
+    tick&&I('Zeckenzange oder Zeckenkarte','Zecke nah an der Haut greifen und langsam herausziehen, Stelle beobachten'),
+    tick&&I('Insektenschutzspray','gegen Mücken und Zecken')
+  ]);
+  if(kidsAny)add('Apotheke: Kinder','Kindermedikamente werden nach Gewicht dosiert – laut Beipackzettel oder Apotheke',[
+    I('Fieber- und Schmerzsaft oder Zäpfchen','Ibuprofen oder Paracetamol in Kinderform'),
+    I('Elektrolytlösung für Kinder','bei Durchfall oder Erbrechen'),
+    I('Kinderpflaster mit Motiven','trösten mit'),
+    I('Sonnencreme für Kinder LSF 50',''),
+    g.k0&&I('Wundschutzcreme','für den Windelbereich'),
+    I('Kopie vom Impfpass / Allergien notiert','')
+  ]);
+  add('Apotheke: Persönliches','',[
+    G.has('dauer')&&I('Dauermedikamente','für alle Tage + 2 Tage Reserve, Medikamentenplan auf Papier'),
+    G.has('allergie')&&I('Allergie-Notfallset','wie ärztlich verordnet (z. B. Adrenalin-Pen) – alle in der Gruppe wissen, wo es ist'),
+    G.has('knie')&&I('Kniebandage','beim Abstieg anlegen'),
+    G.has('hoehe')&&I('Höhe: vorher mit dem Arzt sprechen','langsam aufsteigen; bei Kopfschmerz, Übelkeit oder Schwindel nicht höher gehen'),
+    I('Brille / Kontaktlinsen + Ersatz','falls nötig'),
+    I('Notfallzettel je Person','Name, Allergien, Medikamente, Notfallkontakt')
+  ]);
+  if(a.hund==='ja')add('Für den Hund','',[I('Leine + Geschirr','auf Almen mit Kühen anleinen'),I('Wasser + Faltnapf',''),I('Futter + Leckerli',''),I('Kotbeutel',''),I('Pfotenschutz','bei Fels oder Schnee'),tick&&I('Zeckenschutz',''),I('Impfpass','')]);
+  add('Dokumente & Geld','',[I('Personalausweis',''),I('Krankenversicherungskarte',''),I('Bargeld + Bankkarte',''),I('Notfallkontakte auf Papier',''),A.has('oepnv')&&I('Fahrkarten',''),A.has('bahn')&&I('Bergbahn-Tickets','Betriebszeiten der letzten Talfahrt prüfen'),A.has('auto')&&I('Kleingeld für Parkplatz','')]);
+
+  // Rucksackgewicht (Schätzung)
+  const r5=x=>Math.round(x*2)/2;
+  const mode=night==='zelt'?'zelt':multi?'hut':'day';
+  const lim={m:{day:9,hut:11,zelt:16},f:{day:7,hut:9,zelt:13},t:{day:5,hut:7,zelt:10}};
+  const bagW=night==='zelt'?2.2:multi?1.5:1;
+  const clothes=(multi?1.4+0.3*Math.min(D,4):1)+(cool?0.6:0)+(cold||hoch?0.5:0)+0.5;
+  const smalls=0.5+(multi?0.5:0)+(night==='huette'||a.nacht==='mix'?0.3:0)+(X.has('foto')?0.6:0)+(X.has('fern')?0.5:0)+(GB.has('glet')?3:GB.has('ks')?2.2:0);
+  const sleep=night==='zelt'?(cold?1.7:1.2)+0.6:0;
+  const waterA=r(a.wasser==='viel'?Math.min(wa,1.5):wa),waterK=r(a.wasser==='viel'?Math.min(wk,1):wk);
+  const dayKg=d=>Math.max(0.2,d.includes('kochen')?0.9:0,d.includes('brotzeit')?0.7:0,d.includes('snacks')?0.3:0)-(d.includes('einkehr')||d.includes('frueh')?0.1:0);
+  const food=ES.slice(0,3).reduce((t,d)=>t+dayKg(d),0);
+  const personal=bagW+clothes+smalls+sleep+waterA+food;
+  const ff={sport:1.2,mittel:1.1,normal:1,un:0.85};
+  const pct={day:0.10,hut:0.13,zelt:0.18}[mode];
+  const ppl=people(a).map(p=>{const x=(a.pers||{})[p.id]||{},kg=x.kg||p.kgDef,fit=x.fit||'normal',kid=p.k==='k4'||p.k==='k8';
+    return Object.assign({},p,{who:x.name?`${x.name} (${p.label})`:p.label,kg,fit,kid,max:r5(kid?kg*0.1*Math.min(1,ff[fit]):kg*pct*ff[fit])})});
+  let group=0.4+(night==='zelt'?1.3*Math.ceil(total/2):0)+(E.has('kochen')?0.9:0)+(multi&&a.wasser!=='viel'?0.2:0)+(W.has('kalt')||W.has('schnee')?0.8:0);
+  ppl.filter(p=>p.kid).forEach(p=>{const own=0.9+waterK;p.est=Math.min(own,p.max);group+=own-p.est+0.8});
+  if(g.k0)group+=(0.05*6*D+1)*g.k0;
+  if(a.hund==='ja')group+=0.8+(multi?0.3*D:0.2);
+  const big=ppl.filter(p=>!p.kid),cap=big.reduce((t,p)=>t+p.max,0)||1;
+  big.forEach(p=>{p.base=p.k==='f'?(personal-waterA)*0.9+waterA*0.85:p.k==='k13'?personal*0.9:personal;p.spare=Math.max(0,p.max-p.base)});
+  const spare=big.reduce((t,p)=>t+p.spare,0);
+  big.forEach(p=>{p.est=p.base+(spare>=group&&spare>0?group*p.spare/spare:group*p.max/cap)});
+  const rows=ppl;
+  // Gewichte (Gramm, Mittelwerte normaler Ausrüstung, keine Ultraleicht-Modelle)
+  const c3=n=>Math.min(n,3),tents=Math.ceil(total/2),sp=multi?Math.min(D,4):1;
+  const sbg=cold?1900:cool?1400:1000,np2=total;
+  const shoeW={g:1200,worn:true};
+  const WT={
+   kleid:[['Trekking- oder Wanderschuhe',shoeW],['Knöchelhohe',shoeW],['Feste Berg',shoeW],['Steigeisenfeste',shoeW],['Lange Wanderhose',{g:345,worn:true}],['Zip-Off-Wanderhose',{g:345,worn:true}],
+     ['Wandersocken',{g:80,q:()=>multi?sp:1}],['Funktionsunterwäsche',{g:150,q:()=>multi?Math.max(1,sp-1):1}],['Lange Thermo',{g:250}],['Funktions-T-Shirt',{g:150,q:()=>multi?Math.min(D,3):1}],
+     ['Kurze Hose',{g:200}],['Fleecejacke',{g:400}],['Isolationsjacke',{g:380}],['Regenjacke',{g:470}],['Regenhose',{g:250}],['Wind- oder Softshell',{g:400}],['Mütze und Handschuhe',{g:120}],
+     ['Sonnenkappe',{g:80}],['Sonnenhut',{g:80}],['Sonnenbrille',{g:60}],['Halstuch',{g:40}],['Gamaschen',{g:250}],['Leichte Schuhe',{g:400}],['Schlafkleidung',{g:250}],['Badesachen',{g:300}],
+     ['Komplette Ersatzkleidung',{g:800}],['Sport-BH',{g:80,q:()=>multi?2:1}],['Periodenprodukte',{g:100}],['Kleiner Hygienebeutel',{g:30}]],
+   klein:[['Kindertrage',{g:2800}],['Eine Schicht',{g:300}],['Sonnenhut und',{g:150}],['Warmer Fußsack',{g:500}],['Windeln',{g:40,q:()=>6*D}],['Feuchttücher',{g:300}],['Trinkflasche / Milch',{g:500}],['Ersatzkleidung komplett',{g:600}],['Lieblingsspielzeug',{g:100}]],
+   aus:[['Rucksack',{g:{day:1110,hut:1400,zelt:2200}[mode],per:'big',gk:400}],['Wanderstöcke',{g:650,per:'big',worn:true,hand:true}],['Stirnlampe',{g:100,per:'all',gk:80}],['Handy',{g:450,per:'big'}],['Karte offline',{g:0}],['Papierkarte',{g:100}],
+     ['Taschenmesser',{g:80}],['Müllbeutel',{g:20}],['Sitzkissen',{g:60,per:'all'}],['Grödel',{g:400,per:'all'}],['Steigeisen, Pickel, Seil',{g:1900,per:'big'}],['Klettergurt + Spalten',{g:700,per:'big'}],['Gletscherbrille',{g:60,per:'big'}],
+     ['Klettersteigset',{g:535,per:'all'}],['Klettergurt',{g:372,per:'all'}],['Steinschlaghelm',{g:315,per:'all'}],['Klettersteighandschuhe',{g:80,per:'all'}],['Kurzes Seil',{g:1500}],['Kamera',{g:600}],['Fernglas',{g:500}]],
+   huette:[['Hüttenschlafsack',{g:250,per:'all',gk:200}],['Ohrstöpsel',{g:5,per:'all'}],['Reservierung',{g:0}],['Bargeld',{g:50}],['Alpenvereinsausweis',{g:10,per:'big'}],['Kartenspiel',{g:150}]],
+   zelt:[['Zelt mit',{g:2200,q:()=>tents}],['Schlafsack',{g:sbg,per:'all',gk:Math.round(sbg*0.7)}],['Isomatte',{g:910,per:'all',gk:600}],['Kopfkissen',{g:150,per:'all'}],['Zeltlampe',{g:100}],['Kartenspiel',{g:150}]],
+   pension:[['Buchungsbestätigung',{g:0}],['Leichte Kleidung',{g:400,per:'big'}],['Ladegerät',{g:100}]],
+   hyg:[['Zahnbürste',{g:100,per:'all'}],['Mikrofaser-Handtuch',{g:200,per:'all',gk:120}],['Toilettenpapier',{g:100}],['Handdesinfektion',{g:60}],['Kleine Seife',{g:50}],['Schaufel',{g:100}]],
+   verpf:[['Wasserfilter',{g:150}],['Wasser',{g:waterA*1000,per:'all',gk:waterK*1000}],['Trinkflaschen',{g:150,per:'all',gk:100}],['Elektrolytpulver',{g:50}],['Thermoskanne',{g:900}],
+     ['Snacks',{g:300*c3(D),per:'all',gk:200*c3(D)}],['Brotzeit / Vesper',{g:600*c3(dCount('brotzeit')||1),per:'all',gk:350*c3(dCount('brotzeit')||1)}],['Brotzeitdose',{g:100,per:'big'}],['Bargeld für',{g:0}],['Kleiner Notproviant',{g:200,per:'big'}],
+     ['Kocher',{g:835}],['Topf, Becher',{g:300}],['Trockennahrung',{g:150*c3(dCount('kochen')||1),per:'all',gk:100*c3(dCount('kochen')||1)}],['Müsli',{g:100*c3(D),per:'all',gk:70*c3(D)}],['Frühstück vorbestellen',{g:0}]],
+   apo:[['Pflaster-Set',{g:50}],['Wunddesinfektion',{g:100}],['Sterile Kompressen',{g:50}],['Mullbinden',{g:150}],['Rollenpflaster',{g:50}],['Dreiecktuch',{g:60}],['Wund- und Heilsalbe',{g:50}],['Sofort-Kühlpack',{g:120,q:()=>multi||np2>3?2:1}],
+     ['Schmerzgel',{g:100}],['Schere, Pinzette',{g:50}],['Rettungsdecke',{g:60,q:()=>np2>2?2:1}],['Blasenpflaster',{g:5,q:()=>Math.max(2,Math.ceil(np2*(multi?3:1.5)))}],['Tape für die Füße',{g:50}],['Hirschtalg',{g:40}],['Kleine Nagelschere',{g:20}],
+     ['Ibuprofen',{g:20}],['Paracetamol',{g:20}],['Fieberthermometer',{g:20}],['Elektrolytpulver',{g:60}],['Mittel gegen',{g:15}],['Kohletabletten',{g:20}],['Sonnencreme für Kinder',{g:150}],['Sonnencreme',{g:150,q:()=>Math.ceil(np2/3)}],['Lippenpflege',{g:10}],
+     ['After-Sun',{g:150}],['Allergietabletten',{g:10}],['Gel gegen',{g:30}],['Zeckenzange',{g:10}],['Insektenschutzspray',{g:100}],['Fieber- und Schmerzsaft',{g:150}],['Elektrolytlösung',{g:100}],['Kinderpflaster',{g:30}],['Wundschutzcreme',{g:75}],
+     ['Kopie vom Impfpass',{g:10}],['Dauermedikamente',{g:50}],['Allergie-Notfallset',{g:100}],['Kniebandage',{g:100}],['Höhe:',{g:0}],['Brille',{g:50}],['Notfallzettel',{g:5,per:'all'}]],
+   hund:[['Leine',{g:250}],['Wasser + Faltnapf',{g:1100}],['Futter',{g:300*c3(D)}],['Kotbeutel',{g:20}],['Pfotenschutz',{g:150}],['Zeckenschutz',{g:20}],['Impfpass',{g:30}]],
+   dok:[['Personalausweis',{g:10,per:'big'}],['Krankenversicherungskarte',{g:5,per:'big'}],['Bargeld + Bankkarte',{g:100,per:'big'}],['Notfallkontakte',{g:5}],['Fahrkarten',{g:5}],['Bergbahn-Tickets',{g:5}],['Kleingeld',{g:50}]]
+  };
+  const secKey=t=>t.startsWith('Kleidung Kinder')?['kleid','kid']:t.startsWith('Kleidung')?['kleid','big']:t.startsWith('Zusätzlich für Frauen')?['kleid','f']:t.startsWith('Kleinkind')?['klein','']:t==='Ausrüstung'?['aus','']:t==='Übernachtung Hütte'?['huette','']:t==='Übernachtung Zelt'?['zelt','']:t==='Übernachtung Pension'?['pension','']:t==='Hygiene'?['hyg','']:t==='Verpflegung'?['verpf','']:t.startsWith('Apotheke')?['apo','']:t==='Für den Hund'?['hund','']:t.startsWith('Dokumente')?['dok','']:[null,''];
+  secs.forEach(sc=>{const [k,per]=secKey(sc.t);sc.items.forEach(it=>{const e=k&&WT[k].find(x=>it.t.startsWith(x[0]));if(!e)return;const sp2=e[1];
+    it.w={g:sp2.g,q:sp2.q?sp2.q():1,per:sp2.per||per,gk:sp2.gk,worn:!!sp2.worn,hand:!!sp2.hand,cloth:k==='kleid'}})});
+  const weigh=isC=>{const P={},kidsP=ppl.filter(p=>p.kid),bigP=ppl.filter(p=>!p.kid);ppl.forEach(p=>P[p.id]=0);let pool=0;
+    const cf=p=>p.k==='f'?0.85:p.k==='k13'?0.9:1;
+    secs.forEach(sc=>sc.items.forEach(it=>{const w=it.w;if(!w||w.worn||!w.g||!isC(keyOf(sc.t,it.t)))return;const tot=w.g*w.q;
+      if(w.per==='big'||w.per==='all'){bigP.forEach(p=>P[p.id]+=tot*(w.cloth?cf(p):1));if(w.per==='all'||w.gk!=null)kidsP.forEach(p=>P[p.id]+=(w.gk!=null?w.gk:w.g*0.6)*w.q)}
+      else if(w.per==='kid')kidsP.forEach(p=>P[p.id]+=tot*0.6);
+      else if(w.per==='f')ppl.filter(p=>p.k==='f').forEach(p=>P[p.id]+=tot);
+      else pool+=tot}));
+    kidsP.forEach(p=>{const kg=P[p.id]/1000;if(kg>p.max){pool+=(kg-p.max)*1000;P[p.id]=p.max*1000}});
+    const spare=bigP.reduce((t,p)=>t+Math.max(0,p.max*1000-P[p.id]),0),capS=bigP.reduce((t,p)=>t+p.max,0)||1;
+    bigP.forEach(p=>{const sp3=Math.max(0,p.max*1000-P[p.id]);P[p.id]+=spare>=pool&&spare>0?pool*sp3/spare:pool*p.max/capS});
+    if(!bigP.length&&kidsP.length)kidsP.forEach(p=>P[p.id]+=pool/kidsP.length);
+    const o={};ppl.forEach(p=>o[p.id]=P[p.id]/1000);return o};
+  {const full=weigh(()=>true);rows.forEach(x=>x.est=full[x.id])}
+  // Zeitplan
+  const why=[];let fac=1;
+  const fF={sport:0.95,mittel:1,normal:1.1,un:1.25},fN={sport:'sportlich',mittel:'mittelsportlich',normal:'normal fit',un:'unsportlich'};
+  const slow=ppl.filter(p=>!p.kid).sort((x,y)=>fF[y.fit]-fF[x.fit])[0];
+  const sf=slow?fF[slow.fit]:1,kf=g.k4?1.3:g.k8?1.15:g.k0?1.1:1;
+  if(kf>sf){fac=kf;why.push(`Tempo der ${g.k4?'Kinder (4–7 Jahre)':g.k8?'Kinder (8–12 Jahre)':'Gruppe mit Trage'} bestimmt das Tempo (+${Math.round((kf-1)*100)} %)`)}
+  else{fac=sf;if(sf!==1)why.push(`${sf<1?'Alle sind sportlich':'Langsamste Person ist '+fN[slow.fit]+(slow.who!==slow.label||ppl.length>1?' ('+slow.who+')':'')} (${sf>1?'+':'−'}${Math.round(Math.abs(sf-1)*100)} %)`)}
+  if(a.schw==='schwer'){fac*=1.1;why.push('Schwieriges Gelände (+10 %)')}
+  if(W.has('schnee')){fac*=1.15;why.push('Schnee / Eis (+15 %)')}
+  if(W.has('heiss')){fac*=1.05;why.push('Hitze (+5 %)')}
+  {const over=rows.filter(x=>x.est>x.max).length;if(over){fac*=1.05;why.push('Rucksäcke etwas zu schwer (+5 %)')}}
+  const sched=(start,walk,kn,kd,ln,ld)=>{const ps=[];for(let i=0;i<kn;i++)ps.push(['Kurze Pause',kd]);for(let i=0;i<ln;i++){const at=Math.round((ps.length+1)*(i+1)/(ln+1));ps.splice(Math.min(ps.length,at),0,['Lange Pause',ld])}
+    const seg=Math.round(walk/(ps.length+1)/5)*5,out=[];let t=start;ps.forEach(pp=>{out.push(['Gehen',seg,t]);t+=seg/60;out.push([pp[0],pp[1],t]);t+=pp[1]/60});const last=Math.max(0,walk-seg*ps.length);out.push(['Gehen',last,t]);t+=last/60;return {out,end:t}};
+  const SUN=[16.75,17.5,18.25,20,20.75,21.25,21.25,20.6,19.75,18.75,17,16.5];
+  const sun=month?SUN[month-1]:null;
+  const days=ZD.map((z,i)=>{const P=PDs[i],planP=P.kn*P.kd+P.ln*P.ld,planW=z.h*60,realW=planW*fac;
+    const recP=Math.round((z.h*10*(kids||g.k0?1.5:1)+(z.h>=4?30:0))/5)*5,realP=Math.max(planP,recP);
+    const extra=Math.max(0,Math.round((realP-planP)/Math.max(5,P.kd||10)));
+    const sPlan=sched(P.start,planW,P.kn,P.kd,P.ln,P.ld),sReal=sched(P.start,realW,P.kn+(realP>planP?extra:0),P.kd||10,P.ln,P.ld);
+    const planT=planW+planP,realT=realW+realP;
+    return {h:z.h,km:z.km,start:P.start,planW,planP,planT,realW,realP,realT,recP,dev:realT-planT,sPlan,sReal,buffer:Math.max(30,Math.round(realT*0.15/15)*15)}});
+  days.forEach((d,i)=>{if(d.recP>d.planP)why.push(`${days.length>1?'Tag '+(i+1)+': e':'E'}mpfohlen sind ca. ${fmtD(d.recP)} Pausen statt ${fmtD(d.planP)}`)});
+  const time={days,why,sun};
+  const PZ=PDs[0],sReal=days[0].sReal,realT=days[0].realT;
+  rows.forEach(x=>x.est=r5(x.est));
+  const over=rows.some(x=>x.est>x.max);
+  const tips=['Schweres nah an den Rücken und mittig packen, den Hüftgurt fest ziehen – er trägt den Großteil des Gewichts.','Gemeinsame Sachen (Erste Hilfe, Kocher, Zelt) nur einmal mitnehmen und aufteilen.'];
+  {const hi=rows.filter(x=>!x.kid&&x.est>x.max),lo=rows.filter(x=>!x.kid&&x.est<x.max-0.5);if(hi.length&&lo.length)tips.unshift(`${lo.map(x=>x.who).join(' und ')} ${lo.length>1?'haben':'hat'} noch Luft: Wasser oder Proviant von ${hi.map(x=>x.who).join(' und ')} übernehmen.`)}
+  if(over){if(a.wasser!=='kein')tips.push('Wasser unterwegs nachfüllen statt alles von Anfang an zu tragen.');if(multi)tips.push('Weniger Wechselkleidung, dafür unterwegs waschen.');if(night==='zelt')tips.push('Leichter Schlafsack und leichtes Zelt sparen am meisten Gewicht – oder Hütte statt Zelt.');tips.push('Alles weglassen, was nur „vielleicht“ gebraucht wird.')}
+  if(g.k0)tips.push(`Trage mit Kleinkind: ca. 13–16 kg (Trage ca. 3 kg plus Kind). Wer trägt, nimmt sonst nur das Nötigste – die anderen übernehmen den Rest.`);
+  const pack={rows,tips,mode:{day:'Tagestour',hut:'Mehrtägig mit Hütte/Pension',zelt:'Mehrtägig mit Zelt'}[mode]};
+
+  // Infos
+  const info=[];
+  info.push(['Datum',dateTxt+(season?` – ${season}`:'')]);
+  {const sp=Math.max(...ZD.map(z=>z.km/z.h));let t=ZD.length>1?ZD.map((z,i)=>`Tag ${i+1}: ${nf(z.h)} Std., ${nf(z.km)} km`).join(' · ')+`. Gesamt ${nf(sumH)} Std. Gehzeit und ${nf(sumKM)} km.`:`${nf(H)} Std. Gehzeit und ${nf(KM)} km (ca. ${nf(sp)} km/h).`;
+   if(sp>4.5)t+=' Das Tempo ist sehr sportlich – im Gebirge mit Höhenmetern lieber mehr Zeit einplanen.';
+   if(g.k4&&KM>8)t+=' Für Kinder von 4–7 Jahren sind meist 5–8 km pro Tag ein gutes Maß.';else if(g.k8&&KM>14)t+=' Für Kinder von 8–12 Jahren sind meist 8–14 km pro Tag ein gutes Maß.';
+   info.push(['Strecke & Zeit',t])}
+  {const un=ppl.filter(p=>p.fit==='un'),sp=ppl.filter(p=>p.fit==='sport');
+   if(un.length)info.push(['Kondition',`Tempo nach ${un.length===1?un[0].who:'den Personen mit wenig Kondition'} richten: Gehzeit eher 20–30 % länger planen und öfter Pause machen.`]);
+   else if(sp.length===ppl.length&&ppl.length)info.push(['Kondition','Alle sind sportlich – die geschätzte Gehzeit sollte gut passen.'])}
+  days.forEach((d,i)=>info.push([days.length>1?'Zeit Tag '+(i+1):'Zeit',`Geplant ${fmtD(d.planT)} (Ankunft ca. ${fmtT(d.sPlan.end)} Uhr), realistisch eher ${fmtD(d.realT)} (ca. ${fmtT(d.sReal.end)} Uhr). Zusätzlich ca. ${fmtD(d.buffer)} Puffer einplanen.`+(sun&&d.sReal.end+d.buffer/60>sun-0.5?` Achtung: Sonnenuntergang grob gegen ${fmtT(sun)} Uhr – lieber früher starten.`:'')]));
+  info.push(['Rucksack',`Die Richtwerte richten sich nach Körpergewicht und Fitness: bei Tagestouren ca. 10 %, mit Hütte ca. 13 %, mit Zelt ca. 18 % des Körpergewichts – Sportliche etwas mehr, Unsportliche weniger. Kinder höchstens ca. 10 %.`]);
+  if(month!==null&&(month<=2||month>=11))info.push(['Tageslicht','Im Winter wird es früh dunkel – Tour so planen, dass ihr vor Sonnenuntergang zurück seid.']);
+  info.push(['Wetter','Bergwetter am Vortag und am Morgen prüfen. In den Bergen wird es pro 100 Höhenmeter ca. 0,6 °C kälter.']);
+  if(W.has('gew'))info.push(['Gewitter','Früh starten und am frühen Nachmittag von Gipfel und Graten herunter sein.']);
+  if(W.has('schnee')||month!==null&&(month<=4||month>=11)&&[...GB].some(x=>x!=='mittel'))info.push(['Schnee','Lawinenlagebericht prüfen, Wege können noch gesperrt sein.']);
+  if(ksM)info.push(['Klettersteig',`Ca. ${nf(ksM)} m Steig – etwa ${fmtD(ksM/500*60)} bis ${fmtD(ksM/300*60)} reine Zeit im Steig, je nach Schwierigkeit und Andrang. Schwierigkeit (A–E) vorher prüfen, Ausstiegsmöglichkeiten kennen, bei Gewitter nie ins Drahtseil.`+(kids?' Kinder nur auf leichten Steigen und mit Seil nachsichern.':'')]);
+  if(GB.has('glet'))info.push(['Gletscher','Nur mit Gletschererfahrung oder Bergführer – immer angeseilt gehen, Spaltensturz-Rettung muss geübt sein.']);
+  info.push(['Umkehrzeit','Vorher festlegen, wann ihr spätestens umkehrt – auch wenn der Gipfel nah ist.']);
+  info.push(['Tourenplan','Route und Rückkehrzeit bei jemandem zu Hause hinterlassen.']);
+  info.push(['Notruf','112 – funktioniert europaweit. Alpines Notsignal: 6× pro Minute Zeichen geben.']);
+  if(kids||g.k0)info.push(['Mit Kindern','Tempo nach dem Langsamsten, häufig Pausen, Ziele mit Erlebnis wählen (Bach, Hütte, Tiere). Lieber kürzer planen.']);
+  if(night==='zelt')info.push(['Zelten','Wildcampen ist in Deutschland und den meisten Alpenregionen verboten – Campingplatz oder erlaubte Plätze nutzen.']);
+  if(night==='huette'||a.nacht==='mix')info.push(['Hütte','Früh reservieren und absagen, falls ihr nicht kommt. Hüttenruhe meist ab 22 Uhr.']);
+  info.push(['Erste Hilfe für Laien','Ruhe bewahren, sich selbst nicht gefährden, Verletzte warm halten (Rettungsdecke) und lieber einmal zu früh 112 rufen. Bei Umknicken: kühlen, hochlegen, schonen. Bei Hitze: Schatten, trinken, Elektrolyte.']);
+  info.push(['Medikamente','Vor der Tour in der Gruppe fragen, wer was nicht verträgt oder Allergien hat. Medikamente nur nach Beipackzettel geben – bei starken Schmerzen, hohem Fieber oder Verwirrtheit nicht abwarten, sondern Hilfe holen.']);
+  info.push(['Verpflegung',ES.length>1?ES.map((d,i)=>`Tag ${i+1}: ${mealTxt(d)}`).join(' · '):mealTxt(ES[0])]);
+  info.push(['Wasser',`Gesamt für die Gruppe ca. ${String(wTot).replace('.',',')} l pro Tag.`]);
+
+  // Mindmap
+  const gl=[g.m&&`${g.m} ${g.m===1?'Mann':'Männer'}`,g.f&&`${g.f} ${g.f===1?'Frau':'Frauen'}`,g.k13&&`${g.k13} Jugendliche`,kids&&`${kids} ${kids===1?'Kind':'Kinder'}`,g.k0&&`${g.k0} Kleinkind${g.k0>1?'er':''}`,a.hund==='ja'&&'Hund'].filter(Boolean);
+  const pick=(name,n)=>{const s=secs.find(x=>x.t.startsWith(name));return s?s.items.slice(0,n).map(i=>i.t):[]};
+  const br=[
+    {t:'Tour',l:[dateTxt.replace(/^\w+, /,''),durTxt,...(days.length>1?days.map((d,i)=>`Tag ${i+1}: ${nf(d.h)} Std. · ${nf(d.km)} km · an ${fmtT(d.sReal.end)}`).concat([`Gesamt ${nf(sumKM)} km`]):[`${nf(H)} Std. · ${nf(KM)} km`,`Start ${fmtT(PZ.start)} · Ankunft ca. ${fmtT(sReal.end)}`,`Gesamt realistisch ${fmtD(realT)}`]),...['mittel','vor','hoch','glet','ks'].filter(x=>GB.has(x)).map(x=>L('gebiet',x)+(x==='ks'?` (ca. ${nf(ksM)} m)`:'')),'Schwierigkeit: '+L('schw',a.schw),(a.anreise||[]).map(v=>L('anreise',v)).join(', ')]},
+    {t:'Teilnehmer',l:ppl.map(p=>`${p.who}: ${FIT.find(f=>f[0]===p.fit)[1]}`).concat(g.k0?[`${g.k0} Kleinkind${g.k0>1?'er':''} (Trage)`]:[],a.hund==='ja'?['Hund']:[])},
+    {t:'Wetter',l:(a.wetter||[]).map(v=>L('wetter',v)).concat(season?[season]:[])},
+    {t:'Kleidung',l:pick('Kleidung Erw',16)},
+    {t:'Ausrüstung',l:pick('Ausrüstung',14)},
+    multi&&{t:'Übernachtung',l:[L('nacht',a.nacht)].concat(pick('Übernachtung',5))},
+    {t:'Verpflegung',l:(ES.length>1?ES.map((d,i)=>`Tag ${i+1}: ${mealShort(d)}`):[mealTxt(ES[0])]).concat([`Wasser ca. ${String(wTot).replace('.',',')} l / Tag`])},
+    {t:'Reiseapotheke',l:secs.filter(x=>x.t.startsWith('Apotheke')).map(x=>x.t.replace('Apotheke: ','')+` (${x.items.length} Teile)`)},
+    {t:'Sicherheit',l:['Notruf 112','Bergwetter prüfen','Umkehrzeit festlegen','Tourenplan hinterlassen'].concat(W.has('gew')?['Mittags runter (Gewitter)']:[])}
+  ].filter(Boolean);
+  if(kids||g.k0)br.splice(4,0,{t:'Kinder',l:pick('Kleidung Kinder',0).concat(['Ersatzkleidung komplett','Sonnenhut mit Nackenschutz','Regen-/Matschhose','Kinderrucksack mit Snack'],g.k0?['Trage, Windeln, Fußsack']:[])});
+  if(a.hund==='ja')br.push({t:'Hund',l:pick('Für den Hund',7)});
+  br.splice(Math.min(5,br.length),0,{t:'Rucksack',l:rows.map(x=>`${x.who}: ca. ${nf(x.est)} kg (bis ${nf(x.max)} kg)`).concat(g.k0?['Trage mit Kind ca. 13–16 kg']:[])});
+  const summary=`${dateTxt} · ${durTxt} · ${nf(sumH)} Std. · ${nf(sumKM)} km · ${total} ${total===1?'Person':'Personen'}`;
+  return {secs,info,br,summary,pack,time,weigh,center:(['hoch','vor','mittel'].filter(x=>GB.has(x)).map(x=>L('gebiet',x))[0]||gbTxt.split(', ')[0])||'Bergtour'};
+}
+
+// ---------- Ergebnis ----------
+let P,openOnly=false;
+function showRes(){
+  P=build(S.a);
+  $('wiz').style.display='none';$('res').style.display='block';
+  $('rsum').textContent=P.summary;
+  drawMap();drawPack();drawTime();drawList();drawInfo();window.scrollTo({top:0});
+}
+function drawMap(){
+  const br=P.br,left=br.slice(0,Math.ceil(br.length/2)),right=br.slice(Math.ceil(br.length/2));
+  const LH=19,GAP=26,bh=b=>Math.max(46,b.l.length*LH+10);
+  const sideH=s=>s.reduce((t,b)=>t+bh(b)+GAP,-GAP);
+  const H=Math.max(420,Math.max(sideH(left),sideH(right))+60),W=1080,cx=540,cy=H/2;
+  const cut=s=>s.length>34?s.slice(0,33)+'…':s;
+  let out='',lines='';
+  const side=(arr,isL)=>{let y=(H-sideH(arr))/2;arr.forEach(b=>{const h=bh(b),by=y+h/2;const bx=isL?250:660,ex=isL?420:660;
+    const sx=isL?460:620,mx=(sx+ex)/2;
+    lines+=`<path d="M${sx} ${cy} C${mx} ${cy} ${mx} ${by} ${ex} ${by}" fill="none" stroke="var(--rock)" stroke-width="2.5"/>`;
+    out+=`<rect x="${bx}" y="${by-20}" width="170" height="40" rx="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${bx+85}" y="${by+6}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="19" fill="var(--ink)">${esc(b.t)}</text>`;
+    const lx=isL?236:844,anc=isL?'end':'start',ty=by-(b.l.length-1)*LH/2;
+    b.l.forEach((t,i)=>{out+=`<text x="${lx}" y="${ty+i*LH+4}" text-anchor="${anc}" font-size="13.5" fill="var(--mut)">${esc(cut(t))}</text>`});
+    if(b.l.length)lines+=`<line x1="${isL?bx:bx+170}" y1="${by}" x2="${isL?lx+6:lx-6}" y2="${by}" stroke="var(--line)" stroke-width="1.5"/>`;
+    y+=h+GAP})};
+  side(left,true);side(right,false);
+  $('map').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mindmap der Tour" font-family="Barlow,sans-serif">${lines}
+  <rect x="460" y="${cy-44}" width="160" height="88" rx="18" fill="var(--sign)"/>
+  <text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#1d2226">Bergtour</text>
+  <text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="13" fill="#1d2226">${esc(cut(P.center))}</text>${out}</svg>`;
+}
+const keyOf=(s,i)=>s+'|'+i;
+function drawPack(){
+  const p=P.pack,pk=P.weigh(k=>!!S.checked[k]),any=Object.values(pk).some(v=>v>0.05);
+  $('pack').innerHTML=`<div class="sec"><h3>Gesamtgewicht pro Person<span>${esc(p.mode)}</span></h3><p class="sub">Wächst mit jedem Haken in der Checkliste. „Komplett“ zeigt das Gewicht, wenn alles gepackt ist. Gemeinsame Sachen sind nach Körpergewicht und Fitness verteilt, getragene Kleidung und Schuhe zählen nicht mit.</p>
+  ${p.rows.map(x=>{const pw=pk[x.id]||0,sc=Math.max(x.max,x.est)*1.15,hi=pw>x.max,fh=x.est>x.max;
+  return `<div class="kg"><div class="nm"><b>${esc(x.who)}</b><br><small>${x.kg} kg · ${FIT.find(f=>f[0]===x.fit)[1]}</small></div><div class="val">${nf(Math.round(pw*10)/10)} kg gepackt<small>komplett ca. ${nf(Math.round(x.est*10)/10)} kg · bis ${nf(x.max)} kg</small></div>
+  <div class="meter"><i style="width:${Math.min(100,x.est/sc*100)}%;opacity:.25" class="${fh?'hi':''}"></i><i class="${hi?'hi':''}" style="width:${Math.min(100,pw/sc*100)}%"></i><span style="position:absolute;left:${x.max/sc*100}%;top:0;bottom:0;width:2px;background:var(--ink)"></span></div>
+  <div class="ok">${hi?'Schon jetzt über dem Richtwert – siehe Tipps unten.':fh?`Komplett gepackt wird es ca. ${nf(Math.round((x.est-x.max)*10)/10)} kg zu schwer.`:'Passt – gemütlich tragbar.'}</div></div>`}).join('')}
+  ${any?'':'<p class="sub">Noch nichts abgehakt – hake unten ab, was du einpackst.</p>'}
+  <ul class="info">${p.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <p class="note">Gewichte: Mittelwerte aus Testberichten (u. a. Stiftung Warentest/dTest, outdoor-Magazin, Bergzeit, Deuter-Packlisten) für normale, bezahlbare Ausrüstung – Ultraleicht-Modelle sind nicht berücksichtigt. Kleinteile und Kleidung sind Erfahrungswerte. Eigene Punkte zählen ohne Gewicht.</p></div>`;
+}
+function drawTime(){
+  const T=P.time,many=T.days.length>1,mx=Math.max(...T.days.map(d=>Math.max(d.planT,d.realT)));
+  const bar=s=>`<div class="bar">${s.out.map(x=>`<i class="${x[0]==='Gehen'?'w':'p'}" style="width:${x[1]/mx*100}%" title="${x[0]}"></i>`).join('')}</div>`;
+  const tot=T.days.reduce((t,d)=>[t[0]+d.planT,t[1]+d.realT],[0,0]);
+  let h=`<div class="sec"><h3>Zeitplan<span>${many?T.days.length+' Tage':'Tagestour'}</span></h3>`;
+  if(many)h+=`<div class="big"><div><span>Geplant gesamt</span><b>${fmtD(tot[0])}</b></div><div><span>Realistisch gesamt</span><b>${fmtD(tot[1])}</b></div><div><span>Abweichung</span><b>${(()=>{const dv=Math.round((tot[1]-tot[0])/5)*5;return dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'})()}</b></div></div>`;
+  h+=`<div class="key"><span><i style="background:var(--sky)"></i>Gehen</span><span><i style="background:var(--sign)"></i>Pause</span></div>`;
+  h+=T.why.length?`<p class="sub" style="margin-top:10px"><b>Warum die Abweichung?</b></p><ul class="info">${T.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'<p class="sub">Keine Besonderheiten – dein Plan passt zur Gruppe.</p>';
+  h+=T.sun?`<p class="warn">Sonnenuntergang grob gegen ${fmtT(T.sun)} Uhr (Süddeutschland, Richtwert).</p>`:'';
+  h+='</div>';
+  T.days.forEach((d,i)=>{const dv=Math.round(d.dev/5)*5;
+    h+=`<div class="sec"><h3>${many?'Tag '+(i+1):'Dein Tag'}<span>${nf(d.h)} Std. · ${nf(d.km)} km</span></h3>
+    <div class="big"><div><span>Geplant</span><b>${fmtD(d.planT)}</b><span>Ankunft ca. ${fmtT(d.sPlan.end)} Uhr</span></div>
+    <div><span>Realistisch</span><b>${fmtD(d.realT)}</b><span>Ankunft ca. ${fmtT(d.sReal.end)} Uhr</span></div>
+    <div><span>Abweichung</span><b>${dv>0?'+ '+fmtD(dv):dv<0?'− '+fmtD(-dv):'passt'}</b><span>${dv>15?'länger als geplant':dv<-15?'kürzer als geplant':'Plan ist realistisch'}</span></div></div>
+    <div class="tl"><b>Dein Plan</b>${bar(d.sPlan)}<small>${fmtD(d.planW)} gehen + ${fmtD(d.planP)} Pausen</small>
+    <b>Realistisch</b>${bar(d.sReal)}<small>${fmtD(d.realW)} gehen + ${fmtD(d.realP)} Pausen</small></div>
+    <p class="warn">Zusätzlich ca. ${fmtD(d.buffer)} Puffer einplanen.${T.sun&&d.sReal.end+d.buffer/60>T.sun-0.5?' Knapp vor Sonnenuntergang – lieber früher starten.':''}</p>
+    <details${many?'':' open'}><summary class="pz" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Ablauf realistisch</summary><ul class="sch">${d.sReal.out.map(x=>`<li><span class="t">${fmtT(x[2])}</span><span class="${x[0]==='Gehen'?'':'pz'}">${x[0]}</span><span class="d">${fmtD(x[1])}</span></li>`).join('')}<li><span class="t">${fmtT(d.sReal.end)}</span><span class="pz">Ankunft</span><span class="d"></span></li></ul></details></div>`});
+  $('pzeit').innerHTML=h;
+}
+const fmtG=g=>g>=1000?nf(Math.round(g/100)/10)+' kg':Math.round(g)+' g';
+const wLbl=w=>{if(!w)return '';if(w.worn)return `<span class="wg">${w.hand?'in der Hand':'am Körper'}</span>`;if(!w.g)return '';return `<span class="wg">${fmtG(w.g*w.q)}${w.per==='big'||w.per==='all'||w.per==='kid'||w.per==='f'?'<br>je Person':''}</span>`};
+function drawList(){
+  drawPack();
+  const all=P.secs.map((s,idx)=>{const done=s.items.filter(i=>S.checked[keyOf(s.t,i.t)]).length;
+    const items=s.items.filter(i=>!openOnly||!S.checked[keyOf(s.t,i.t)]);
+    const op=!(S.closed||{})[s.t];
+    return `<details class="sec grp${done===s.items.length?' full':''}" data-sec="${esc(s.t)}"${op?' open':''}><summary><h3><span class="nm"><span class="no">${idx+1}</span>${esc(s.t)}</span><span>${done} / ${s.items.length}</span></h3></summary>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:''}
+    ${items.map(i=>{const k=keyOf(s.t,i.t),on=!!S.checked[k];return `<label class="it${on?' done':''}"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}><span class="tx"><b>${esc(i.t)}</b>${i.n?`<small>${esc(i.n)}</small>`:''}</span>${wLbl(i.w)}</label>`}).join('')||'<p class="sub">Alles gepackt.</p>'}
+    ${s.t==='Apotheke: Wunden & Verletzungen'?'<p class="warn">Typische Grundausstattung, keine ärztliche Beratung. Alles vorher in der Apotheke kaufen, dort sagen: „für eine Bergwanderung“ – und bei Kindern, Schwangerschaft oder Vorerkrankungen beraten lassen. Beipackzettel vor der Tour lesen.</p>':''}</details>`}).join('');
+  $('list').innerHTML=all;
+  $('own').innerHTML=S.own.map((t,i)=>{const k='own|'+t,on=!!S.checked[k];return `<label class="it${on?' done':''}"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}><span class="tx"><b>${esc(t)}</b></span><button class="btn" data-del="${i}" style="margin-left:auto;min-height:36px;padding:2px 12px">Entfernen</button></label>`}).join('');
+  document.querySelectorAll('#plist input[type=checkbox]').forEach(c=>c.onchange=()=>{S.checked[c.dataset.k]=c.checked;save();drawList()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();S.own.splice(+b.dataset.del,1);save();drawList()});
+  $('ownno').textContent=P.secs.length+1;
+  {const d=S.own.filter(t=>S.checked['own|'+t]).length;$('owncnt').textContent=S.own.length?`${d} / ${S.own.length}`:'';}
+  $('ownsec').open=!(S.closed||{}).own;
+  document.querySelectorAll('#plist details.grp').forEach(d=>d.ontoggle=()=>{S.closed=S.closed||{};S.closed[d.dataset.sec]=!d.open;save();foldLabel()});
+  foldLabel();
+  $('open').textContent=openOnly?'Alle zeigen':'Nur Offene zeigen';
+}
+function foldLabel(){const ds=[...document.querySelectorAll('#plist details.grp')];$('fold').textContent=ds.some(d=>d.open)?'Alle zuklappen':'Alle aufklappen'}
+function drawInfo(){
+  $('pinfo').innerHTML=`<div class="sec"><h3>Infos &amp; Sicherheit</h3><ul class="info">${P.info.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></div>
+  <div class="sec"><h3>Deine Antworten</h3><ul class="info">${vis().map(q=>{const v=S.a[q.id];let t;if(q.type==='counts')t=q.o.filter(o=>(v||{})[o[0]]).map(o=>`${v[o[0]]}× ${o[1]}${o[2]?' ('+o[2]+')':''}`).join(', ');else if(q.type==='multi')t=(v||[]).map(x=>L(q.id,x)).join(', ');else if(q.type==='nums')t=q.o.map(o=>`${o[1]}: ${nf((v||{})[o[0]]||0)} ${o[2]}`).join(', ');else if(q.type==='daynums')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+q.o.map(o=>o[6]?fmtT(d[o[0]]):nf(d[o[0]])+' '+o[2].split(' ')[0]).join(', ')).join(' · ');else if(q.type==='meals')t=(v||[]).map((d,i)=>(v.length>1?`Tag ${i+1}: `:'')+mealTxt(d)).join(' · ');else if(q.type==='people')t=people(S.a).map(p=>{const x=(v||{})[p.id]||{};return `${x.name||p.label}: ${x.kg||p.kgDef} kg, ${(FIT.find(f=>f[0]===x.fit)||['',''])[1]}`}).join(' · ');else if(q.type==='date')t=v==='offen'?'Noch offen':new Date(v+'T12:00').toLocaleDateString('de-DE');else t=L(q.id,v);return `<li><b>${esc(q.t)}</b> ${esc(t)}</li>`}).join('')}</ul></div>`;
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));['map','list','zeit','info'].forEach(n=>$('p'+n).hidden=n!==t.dataset.t)});
+$('edit').onclick=()=>{S.done=false;S.step=0;save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
+$('restart').onclick=()=>{S={a:{gruppe:{m:1,f:0,k0:0,k4:0,k8:0,k13:0}},step:0,checked:{},own:[],done:false};save();$('res').style.display='none';$('wiz').style.display='block';renderQ()};
+$('open').onclick=()=>{openOnly=!openOnly;drawList()};
+$('fold').onclick=()=>{const ds=[...document.querySelectorAll('#plist details.grp')],close=ds.some(d=>d.open);S.closed={};ds.forEach(d=>{S.closed[d.dataset.sec]=close});save();drawList()};
+$('reset').onclick=()=>{S.checked={};save();drawList()};
+$('addf').onsubmit=e=>{e.preventDefault();const v=$('addi').value.trim();if(v){S.own.push(v);$('addi').value='';save();drawList()}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1800)};
+$('copy').onclick=async()=>{
+  const txt='Packliste – '+P.summary+'\n\nRucksackgewicht ('+P.pack.mode+')\n'+P.pack.rows.map(x=>'- '+x.who+': ca. '+nf(x.est)+' kg, Richtwert bis '+nf(x.max)+' kg').join('\n')+'\n\n'+P.secs.map((s,i)=>(i+1)+'. '+s.t+(s.sub?' ('+s.sub+')':'')+'\n'+s.items.map(i=>(S.checked[keyOf(s.t,i.t)]?'[x] ':'[ ] ')+i.t+(i.n?' – '+i.n:'')).join('\n')).join('\n\n')+(S.own.length?'\n\n'+(P.secs.length+1)+'. Eigene Punkte\n'+S.own.map(t=>'[ ] '+t).join('\n'):'')+'\n\nZeitplan\n'+P.time.days.map((d,i)=>(P.time.days.length>1?'Tag '+(i+1)+': ':'')+nf(d.h)+' Std., '+nf(d.km)+' km\n- Geplant: '+fmtD(d.planT)+' (Ankunft ca. '+fmtT(d.sPlan.end)+' Uhr)\n- Realistisch: '+fmtD(d.realT)+' (Ankunft ca. '+fmtT(d.sReal.end)+' Uhr)\n'+d.sReal.out.map(x=>'  '+fmtT(x[2])+' '+x[0]+' ('+fmtD(x[1])+')').join('\n')).join('\n\n')+'\n\nInfos\n'+P.info.map(x=>'- '+x[0]+': '+x[1]).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Checkliste kopiert')}catch(e){toast('Kopieren nicht möglich')}
+};
+if(S.done)showRes();else renderQ();
+}
+</script>
+</body>
+</html>
