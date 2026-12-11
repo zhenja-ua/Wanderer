@@ -614,15 +614,14 @@ function build(a){
 
   // Infos
   const info=[];
-  info.push(['Datum',dateTxt+(season?` – ${season}`:'')]);
-  {const sp=Math.max(...ZD.map(z=>z.km/z.h));let t=ZD.length>1?ZD.map((z,i)=>`Tag ${i+1}: ${nf(z.h)} Std., ${nf(z.km)} km`).join(' · ')+`. Gesamt ${nf(sumH)} Std. Gehzeit und ${nf(sumKM)} km.`:`${nf(H)} Std. Gehzeit und ${nf(KM)} km (ca. ${nf(sp)} km/h).`;
-   if(sp>4.5)t+=' Das Tempo ist sehr sportlich – im Gebirge mit Höhenmetern lieber mehr Zeit einplanen.';
-   if(g.k8&&KM>10)t+=' Für Kinder von 4–12 Jahren sind je nach Alter meist 5–14 km pro Tag ein gutes Maß – jüngere eher 5–8 km.';
-   info.push(['Strecke & Zeit',t])}
+  {const sp=Math.max(...ZD.map(z=>z.km/z.h)),t=[];
+   if(sp>4.5)t.push('Das Tempo ist sehr sportlich – im Gebirge mit Höhenmetern lieber mehr Zeit einplanen.');
+   if(g.k8&&KM>10)t.push('Für Kinder von 4–12 Jahren sind je nach Alter meist 5–14 km pro Tag ein gutes Maß – jüngere eher 5–8 km.');
+   if(t.length)info.push(['Tempo',t.join(' ')])}
   {const un=ppl.filter(p=>p.fit==='un'),sp=ppl.filter(p=>p.fit==='sport');
    if(un.length)info.push(['Kondition',`Tempo nach ${un.length===1?un[0].who:'den Personen mit wenig Kondition'} richten: Gehzeit eher 20–30 % länger planen und öfter Pause machen.`]);
    else if(sp.length===ppl.length&&ppl.length)info.push(['Kondition','Alle sind sportlich – die geschätzte Gehzeit sollte gut passen.'])}
-  days.forEach((d,i)=>info.push([days.length>1?'Zeit Tag '+(i+1):'Zeit',`Geplant ${fmtD(d.planT)} (Ankunft ca. ${fmtT(d.sPlan.end)} Uhr), realistisch eher ${fmtD(d.realT)} (ca. ${fmtT(d.sReal.end)} Uhr). Zusätzlich ca. ${fmtD(d.buffer)} Puffer einplanen.`+(sun&&d.sReal.end+d.buffer/60>sun-0.5?` Achtung: Sonnenuntergang grob gegen ${fmtT(sun)} Uhr – lieber früher starten.`:'')]));
+  days.forEach((d,i)=>info.push([days.length>1?'Puffer Tag '+(i+1):'Puffer',`Zusätzlich ca. ${fmtD(d.buffer)} einplanen.`+(sun&&d.sReal.end+d.buffer/60>sun-0.5?` Achtung: Sonnenuntergang grob gegen ${fmtT(sun)} Uhr – lieber früher starten.`:'')]));
   info.push(['Rucksack',`Die Richtwerte richten sich nach Körpergewicht und Fitness: bei Tagestouren ca. 10 %, mit Hütte ca. 13 %, mit Zelt ca. 18 % des Körpergewichts – Sportliche etwas mehr, Unsportliche weniger. Kinder höchstens ca. 10 %.`]);
   if(month!==null&&(month<=2||month>=11))info.push(['Tageslicht','Im Winter wird es früh dunkel – Tour so planen, dass ihr vor Sonnenuntergang zurück seid.']);
   info.push(['Wetter','Bergwetter am Vortag und am Morgen prüfen. In den Bergen wird es pro 100 Höhenmeter ca. 0,6 °C kälter.']);
@@ -638,8 +637,6 @@ function build(a){
   if(night==='huette'||a.nacht==='mix')info.push(['Hütte','Früh reservieren und absagen, falls ihr nicht kommt. Hüttenruhe meist ab 22 Uhr.']);
   info.push(['Erste Hilfe für Laien','Ruhe bewahren, sich selbst nicht gefährden, Verletzte warm halten (Rettungsdecke) und lieber einmal zu früh 112 rufen. Bei Umknicken: kühlen, hochlegen, schonen. Bei Hitze: Schatten, trinken, Elektrolyte.']);
   info.push(['Medikamente','Vor der Tour in der Gruppe fragen, wer was nicht verträgt oder Allergien hat. Medikamente nur nach Beipackzettel geben – bei starken Schmerzen, hohem Fieber oder Verwirrtheit nicht abwarten, sondern Hilfe holen.']);
-  info.push(['Verpflegung',ES.length>1?ES.map((d,i)=>`Tag ${i+1}: ${mealTxt(d)}`).join(' · '):mealTxt(ES[0])]);
-  info.push(['Wasser',`Gesamt für die Gruppe ca. ${String(wTot).replace('.',',')} l pro Tag.`]);
 
   // Mindmap
   const gl=[g.m&&`${g.m} ${g.m===1?'Mann':'Männer'}`,g.f&&`${g.f} ${g.f===1?'Frau':'Frauen'}`,g.k13&&`${g.k13} Jugendliche`,kids&&`${kids} ${kids===1?'Kind':'Kinder'}`,g.k0&&`${g.k0} Kleinkind${g.k0>1?'er':''}`,a.hund==='ja'&&'Hund'].filter(Boolean);
