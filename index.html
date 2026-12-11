@@ -144,6 +144,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 .mm-t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}.mm-t i{width:10px;height:10px;border-radius:50%;background:#F28C28;flex:none}
 .mm-b ul{hyphens:auto;overflow-wrap:break-word;margin:6px 0 0;padding-left:16px;font-size:13.5px;line-height:1.45;color:#CFDDD5}
 #pinfo{margin-top:14px}
+.rhead .rname{margin:0 0 4px;color:#FFB266;font-weight:600;font-size:16px;letter-spacing:.3px}
 .hint{font-size:14px;color:var(--mut);margin:8px 2px 0}
 .sec{background:var(--card);border:1px solid rgba(255,255,255,.09);border-radius:26px;padding:16px 18px;margin-bottom:12px}
 .sec h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -200,7 +201,7 @@ input[type=date],input[type=text]{font:inherit;font-size:16px;padding:12px;borde
 </style>
   <section id="res">
     <div class="rhead">
-      <div><h2 id="rtitle">Deine Tour</h2><p id="rsum"></p></div>
+      <div><p class="rname" id="rname" hidden></p><h2 id="rtitle">Deine Tour</h2><p id="rsum"></p></div>
       <span id="ricon"></span>
     </div>
     <div id="pmap"><div id="map"></div>
@@ -291,6 +292,7 @@ function renderQ(){
   $('pos').textContent=`Frage ${S.step+1} von ${qs.length}`;
   $('prog').style.width=((S.step+1)/qs.length*100)+'%';
   document.querySelector('.wtitle h1').textContent=S.step>0&&S.a.name?S.a.name:'Tour planen';
+  document.querySelector('#wiz .hero').style.display=S.step>0?'none':'';document.querySelector('.wtitle p').style.display=S.step>0?'none':'';document.querySelector('.wtitle').style.marginTop=S.step>0?'18px':'';
   let body='';
   if(q.type==='single'||q.type==='multi'){
     body='<div class="opts">'+q.o.map(o=>{const on=q.type==='single'?v===o[0]:(v||[]).includes(o[0]);return `<button class="opt" data-v="${o[0]}" aria-pressed="${on}"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</button>`}).join('')+'</div>';
@@ -320,7 +322,7 @@ function renderQ(){
     body=q.o.map(o=>`<div class="cnt"><div><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</div><div class="step"><button data-k="${o[0]}" data-d="-1" aria-label="${o[1]} weniger">−</button><input type="text" inputmode="numeric" class="kgin" value="${(v||{})[o[0]]||0}" data-ki="${o[0]}" aria-label="${o[1]}${o[2]?' '+o[2]:''}"><button data-k="${o[0]}" data-d="1" aria-label="${o[1]} mehr">+</button></div></div>`).join('');
   }
   $('qcard').innerHTML=`<h2>${q.t}</h2><p class="help">${q.h||(q.type==='multi'?'Mehrere Antworten möglich.':'Wähle eine Antwort.')}</p>${body}
-  <div class="nav"><button class="btn" id="back" ${S.step===0?'disabled':''}>Zurück</button><span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px">${S.ret&&answered(q)&&(q.id==='zeit'||q.id==='pause')?'<button class="btn" id="toRes">Zurück zum Zeitplan</button>':''}<button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></span></div>`;
+  <div class="nav">${S.step>0?'<button class="btn" id="back">Zurück</button>':''}<span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto">${S.ret&&answered(q)&&(q.id==='zeit'||q.id==='pause')?'<button class="btn" id="toRes">Zurück zum Zeitplan</button>':''}<button class="btn pri" id="next" ${answered(q)?'':'disabled'}>${S.step===qs.length-1?'Planer erstellen':'Weiter'}</button></span></div>`;
   const card=$('qcard');
   card.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=S.a.essen[+b.dataset.day],x=b.dataset.v,i=d.indexOf(x);if(i<0)d.push(x);else d.splice(i,1);save();renderQ()});
   const cd=$('copyday');if(cd)cd.onclick=()=>{const v=S.a[q.id];S.a[q.id]=v.map(()=>JSON.parse(JSON.stringify(v[0])));save();renderQ()};
@@ -339,7 +341,7 @@ function renderQ(){
   card.querySelectorAll('[data-ki]').forEach(i=>i.onchange=()=>{const g=S.a.gruppe=S.a.gruppe||{},n=Math.round(parseFloat(String(i.value).replace(',','.')));if(isFinite(n))g[i.dataset.ki]=Math.max(0,Math.min(20,n));save();renderQ()});
   const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
   const tn=$('tname');if(tn)tn.oninput=()=>{S.a.name=tn.value.trim().slice(0,40)||undefined;save()};
-  $('back').onclick=()=>{S.step--;save();renderQ()};
+  const bk=$('back');if(bk)bk.onclick=()=>{S.step--;save();renderQ();window.scrollTo({top:0})};
   $('next').onclick=next;
   const tr=$('toRes');if(tr)tr.onclick=()=>{S.ret=false;S.done=true;save();showRes();showTab('zeit')};
 }
@@ -761,6 +763,7 @@ const allAns=()=>vis().every(answered);
 function setNav(t){document.querySelectorAll('.bnav .tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t))}
 function setHead(t){
   const T={map:'Deine Tour',list:'Packliste',zeit:'Zeitplan'}[t];$('rtitle').textContent=T;$('ricon').innerHTML=ICONS[t];
+  $('rname').textContent=S.a.name||'';$('rname').hidden=!S.a.name;
   if(t==='list'){let d=0,n=0;P.secs.forEach(s=>s.items.forEach(i=>{n++;if(S.checked[keyOf(s.t,i.t)])d++}));$('rsum').textContent=`${d} von ${n} eingepackt`}else $('rsum').textContent=P.summary;
 }
 function showTab(t){curTab=t;['map','list','zeit','info'].forEach(n=>$('p'+n).hidden=!(n===t||(n==='info'&&t==='map')));setNav(t);setHead(t)}
