@@ -290,11 +290,13 @@ function renderQ(){
   const v=S.a[q.id];
   $('pos').textContent=`Frage ${S.step+1} von ${qs.length}`;
   $('prog').style.width=((S.step+1)/qs.length*100)+'%';
+  document.querySelector('.wtitle h1').textContent=S.step>0&&S.a.name?S.a.name:'Tour planen';
   let body='';
   if(q.type==='single'||q.type==='multi'){
     body='<div class="opts">'+q.o.map(o=>{const on=q.type==='single'?v===o[0]:(v||[]).includes(o[0]);return `<button class="opt" data-v="${o[0]}" aria-pressed="${on}"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</button>`}).join('')+'</div>';
   }else if(q.type==='date'){
-    body=`<input type="date" id="dt" value="${v&&v!=='offen'?v:''}" aria-label="Datum"><div class="opts" style="margin-top:12px"><button class="opt" data-v="offen" aria-pressed="${v==='offen'}"><b>Noch offen</b><small>Planung ohne festes Datum</small></button></div>`;
+    body=`<input type="date" id="dt" value="${v&&v!=='offen'?v:''}" aria-label="Datum"><div class="opts" style="margin-top:12px"><button class="opt" data-v="offen" aria-pressed="${v==='offen'}"><b>Noch offen</b><small>Planung ohne festes Datum</small></button></div>
+    <p class="lbl" style="margin-top:20px">Name der Tour</p><input type="text" id="tname" value="${esc(S.a.name||'')}" maxlength="40" placeholder="z. B. Zugspitze im Sommer" aria-label="Name der Tour">`;
   }else if(q.type==='meals'){
     const n=v.length;
     body=v.map((d,i)=>`<div class="pc"><div class="ph"><b>${n>1?'Tag '+(i+1):'Verpflegung'}</b>${n>1&&i===0?`<button class="btn" id="copyday" style="min-height:40px;padding:4px 14px">Für alle Tage übernehmen</button>`:''}</div>
@@ -336,6 +338,7 @@ function renderQ(){
   card.querySelectorAll('[data-ni]').forEach(i=>i.onchange=()=>{const o=q.o.find(x=>x[0]===i.dataset.ni),z=i.dataset.dn!=null?S.a[q.id][+i.dataset.dn]:S.a[q.id];let n;{const m=/^(\d{1,2}):(\d{2})$/.exec(String(i.value).trim());n=m?+m[1]+ +m[2]/60:parseFloat(String(i.value).replace(',','.'))}if(isFinite(n)){n=o[3]%1===0?Math.round(n):Math.round(n*100)/100;z[o[0]]=Math.max(o[4],Math.min(o[5],n))}save();renderQ()});
   card.querySelectorAll('[data-ki]').forEach(i=>i.onchange=()=>{const g=S.a.gruppe=S.a.gruppe||{},n=Math.round(parseFloat(String(i.value).replace(',','.')));if(isFinite(n))g[i.dataset.ki]=Math.max(0,Math.min(20,n));save();renderQ()});
   const dt=$('dt');if(dt)dt.onchange=()=>{S.a.datum=dt.value||undefined;save();renderQ()};
+  const tn=$('tname');if(tn)tn.oninput=()=>{S.a.name=tn.value.trim().slice(0,40)||undefined;save()};
   $('back').onclick=()=>{S.step--;save();renderQ()};
   $('next').onclick=next;
   const tr=$('toRes');if(tr)tr.onclick=()=>{S.ret=false;S.done=true;save();showRes();showTab('zeit')};
