@@ -611,7 +611,7 @@ function build(a){
   const sched=(start,walk,kn,kd,ln,ld)=>{const ps=[];for(let i=0;i<kn;i++)ps.push(['Kurze Pause',kd]);for(let i=0;i<ln;i++){const at=Math.round((ps.length+1)*(i+1)/(ln+1));ps.splice(Math.min(ps.length,at),0,['Lange Pause',ld])}
     const seg=Math.round(walk/(ps.length+1)/5)*5,out=[];let t=start;ps.forEach(pp=>{out.push(['Gehen',seg,t]);t+=seg/60;out.push([pp[0],pp[1],t]);t+=pp[1]/60});const last=Math.max(0,walk-seg*ps.length);out.push(['Gehen',last,t]);t+=last/60;return {out,end:t}};
   const ST=month?sunTimes(a.datum):null,sun=ST&&ST.set,rise=ST&&ST.rise;
-  const days=ZD.map((z,i)=>{const P=PDs[i],planP=P.kn*P.kd+P.ln*P.ld,planW=z.h*60,realW=planW*fac;
+  const days=ZD.map((z,i)=>{const P=PDs[i],planP=P.kn*P.kd+P.ln*P.ld,planW=Math.round(z.h*12)*5,realW=Math.round(planW*fac/5)*5;
     const recP=Math.round((z.h*10*(kids||g.k0?1.5:1)+(z.h>=4?30:0))/5)*5,realP=Math.max(planP,recP);
     const extra=Math.max(0,Math.round((realP-planP)/Math.max(5,P.kd||10)));
     const sPlan=sched(P.start,planW,P.kn,P.kd,P.ln,P.ld),sReal=sched(P.start,realW,P.kn+(realP>planP?extra:0),P.kd||10,P.ln,P.ld);
